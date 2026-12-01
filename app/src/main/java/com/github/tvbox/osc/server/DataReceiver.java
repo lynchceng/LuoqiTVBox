@@ -13,11 +13,11 @@ public interface DataReceiver {
     void onTextReceived(String text);
 
 
-    void onApiReceived(String url, String name);
+    void onApiReceived(String url);
 
-    void onLiveApiReceived(String url, String name);
+    void onLiveApiReceived(String url);
 
-    void onDanmuApiReceived(String url, String name);
+    void onDanmuApiReceived(String url);
 
     void onPushReceived(String url);
 }

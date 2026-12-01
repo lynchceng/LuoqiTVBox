@@ -109,47 +109,4 @@ public class HistoryHelper {
         Hawk.put(HawkConfig.API_LINE_LIST, new ArrayList<String>());
         Hawk.put(HawkConfig.API_LINE_SOURCE, "");
     }
-
-    /**
-     * 保存一条「名称 + 地址」到指定列表，按地址去重，最新的一条排在最前
-     */
-    public static void addNamedApi(String key, String name, String url) {
-        if (url == null || url.trim().isEmpty()) return;
-        ArrayList<String> list = Hawk.get(key, new ArrayList<String>());
-        ArrayList<String> next = new ArrayList<>();
-        for (String item : list) {
-            if (!url.equals(getApiLineUrl(item))) {
-                next.add(item);
-            }
-        }
-        next.add(0, buildApiLine(name, url));
-        while (next.size() > 30) {
-            next.remove(next.size() - 1);
-        }
-        Hawk.put(key, next);
-    }
-
-    /**
-     * 根据地址反查名称，找不到时返回空串
-     */
-    public static String findNamedApiName(String key, String url) {
-        if (url == null || url.trim().isEmpty()) return "";
-        ArrayList<String> list = Hawk.get(key, new ArrayList<String>());
-        for (String item : list) {
-            if (url.equals(getApiLineUrl(item))) {
-                return getApiLineName(item);
-            }
-        }
-        return "";
-    }
-
-    /**
-     * 从命名列表中删除一条记录
-     */
-    public static void removeNamedApi(String key, String line) {
-        ArrayList<String> list = Hawk.get(key, new ArrayList<String>());
-        if (list.remove(line)) {
-            Hawk.put(key, list);
-        }
-    }
 }

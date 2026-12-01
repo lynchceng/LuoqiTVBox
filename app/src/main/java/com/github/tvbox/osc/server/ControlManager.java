@@ -82,29 +82,22 @@ public class ControlManager {
                 }
 
                 @Override
-                public void onApiReceived(String url, String name) {
-                    if (!TextUtils.isEmpty(url)) {
-                        HistoryHelper.addNamedApi(HawkConfig.NAMED_API_LIST, name, url);
-                    }
+                public void onApiReceived(String url) {
                     EventBus.getDefault().post(new RefreshEvent(RefreshEvent.TYPE_API_URL_CHANGE, url));
                 }
 
                 @Override
-                public void onLiveApiReceived(String url, String name) {
+                public void onLiveApiReceived(String url) {
                     if (!TextUtils.isEmpty(url)) {
                         Hawk.put(HawkConfig.LIVE_API_URL, url);
                         HistoryHelper.setLiveApiHistory(url);
-                        HistoryHelper.addNamedApi(HawkConfig.NAMED_LIVE_API_LIST, name, url);
                     }
                     EventBus.getDefault().post(new RefreshEvent(RefreshEvent.TYPE_LIVE_API_URL_CHANGE, url));
                 }
 
                 @Override
-                public void onDanmuApiReceived(String url, String name) {
+                public void onDanmuApiReceived(String url) {
                     Hawk.put(HawkConfig.DANMU_API, TextUtils.isEmpty(url) ? "" : url);
-                    if (!TextUtils.isEmpty(name)) {
-                        Hawk.put(HawkConfig.DANMU_API_NAME, name);
-                    }
                     EventBus.getDefault().post(new RefreshEvent(RefreshEvent.TYPE_SET_DANMU_SETTINGS, false));
                 }
 

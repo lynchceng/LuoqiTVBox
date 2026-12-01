@@ -17,7 +17,6 @@ import com.github.tvbox.osc.R;
 import com.github.tvbox.osc.event.RefreshEvent;
 import com.github.tvbox.osc.server.ControlManager;
 import com.github.tvbox.osc.ui.adapter.ApiHistoryDialogAdapter;
-import com.github.tvbox.osc.ui.adapter.SelectDialogAdapter;
 import com.github.tvbox.osc.ui.tv.QRCodeGen;
 import com.github.tvbox.osc.util.HawkConfig;
 import com.github.tvbox.osc.util.HistoryHelper;
@@ -46,21 +45,15 @@ public class ApiDialog extends BaseDialog {
     private TextView tvAddress;
     private EditText inputApi;
     private EditText inputApiLive;
-    private EditText inputApiName;
-    private EditText inputLiveName;
     private View inputConfirm;
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void refresh(RefreshEvent event) {
         if (event.type == RefreshEvent.TYPE_API_URL_CHANGE) {
-            String url = (String) event.obj;
-            inputApi.setText(url);
-            inputApiLive.setText(url);
-            inputApiName.setText(HistoryHelper.findNamedApiName(HawkConfig.NAMED_API_LIST, url));
+            inputApi.setText((String) event.obj);
+            inputApiLive.setText((String) event.obj);
         } else if (event.type == RefreshEvent.TYPE_LIVE_API_URL_CHANGE) {
-            String url = (String) event.obj;
-            inputApiLive.setText(url);
-            inputLiveName.setText(HistoryHelper.findNamedApiName(HawkConfig.NAMED_LIVE_API_LIST, url));
+            inputApiLive.setText((String) event.obj);
         }
     }
 
@@ -72,28 +65,10 @@ public class ApiDialog extends BaseDialog {
         tvAddress = findViewById(R.id.tvAddress);
         inputApi = findViewById(R.id.input);
         inputApiLive = findViewById(R.id.inputLive);
-        inputApiName = findViewById(R.id.inputApiName);
-        inputLiveName = findViewById(R.id.inputLiveName);
         inputConfirm = findViewById(R.id.inputConfirm);
         //内置网络接口在此处添加
-        String currentApi = Hawk.get(HawkConfig.API_URL, "");
-        String currentLiveApi = Hawk.get(HawkConfig.LIVE_API_URL, currentApi);
-        inputApi.setText(currentApi);
-        inputApiLive.setText(currentLiveApi);
-        inputApiName.setText(HistoryHelper.findNamedApiName(HawkConfig.NAMED_API_LIST, currentApi));
-        inputLiveName.setText(HistoryHelper.findNamedApiName(HawkConfig.NAMED_LIVE_API_LIST, currentLiveApi));
-        findViewById(R.id.apiNameSelect).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                showNamedApiSelect(false);
-            }
-        });
-        findViewById(R.id.liveNameSelect).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                showNamedApiSelect(true);
-            }
-        });
+        inputApi.setText(Hawk.get(HawkConfig.API_URL, ""));
+        inputApiLive.setText(Hawk.get(HawkConfig.LIVE_API_URL, Hawk.get(HawkConfig.API_URL)));
         findViewById(R.id.inputSubmit).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -209,50 +184,6 @@ public class ApiDialog extends BaseDialog {
         inputConfirm.requestFocus();
     }
 
-    /**
-     * 按名称选择已保存的接口地址，选中后自动回填名称和地址
-     */
-    private void showNamedApiSelect(final boolean live) {
-        final String key = live ? HawkConfig.NAMED_LIVE_API_LIST : HawkConfig.NAMED_API_LIST;
-        final ArrayList<String> lines = Hawk.get(key, new ArrayList<String>());
-        if (lines.isEmpty()) {
-            Toast.makeText(getContext(), "暂无已命名的源，请先输入名称和地址并确定", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        String currentUrl = live ? Hawk.get(HawkConfig.LIVE_API_URL, "")
-                : Hawk.get(HawkConfig.API_URL, "");
-        int select = 0;
-        for (int i = 0; i < lines.size(); i++) {
-            if (currentUrl.equals(HistoryHelper.getApiLineUrl(lines.get(i)))) {
-                select = i;
-                break;
-            }
-        }
-        final SelectDialog<String> dialog = new SelectDialog<>(getContext());
-        dialog.setTip(live ? "直播源列表" : "点播源列表");
-        dialog.setAdapter(new SelectDialogAdapter.SelectDialogInterface<String>() {
-            @Override
-            public void click(String value, int pos) {
-                String name = HistoryHelper.getApiLineName(value);
-                String url = HistoryHelper.getApiLineUrl(value);
-                if (live) {
-                    inputLiveName.setText(name);
-                    inputApiLive.setText(url);
-                } else {
-                    inputApiName.setText(name);
-                    inputApi.setText(url);
-                }
-                dialog.dismiss();
-            }
-
-            @Override
-            public String getDisplay(String val) {
-                return HistoryHelper.getApiLineName(val);
-            }
-        }, SelectDialogAdapter.stringDiff, lines, select);
-        dialog.show();
-    }
-
     private void refreshQRCode() {
         String address = ControlManager.get().getAddress(false);
         tvAddress.setText(String.format("手机/电脑扫描上方二维码或者直接浏览器访问地址\n%s", address));
@@ -262,23 +193,15 @@ public class ApiDialog extends BaseDialog {
     private void saveAndDismiss() {
         String newApi = inputApi.getText().toString().trim();
         String newLiveApi = inputApiLive.getText().toString().trim();
-        String newApiName = inputApiName.getText().toString().trim();
-        String newLiveApiName = inputLiveName.getText().toString().trim();
         if (!newApi.isEmpty()) {
             HistoryHelper.setApiHistory(newApi);
-            HistoryHelper.addNamedApi(HawkConfig.NAMED_API_LIST, newApiName, newApi);
             if (!newApi.equals(Hawk.get(HawkConfig.API_URL, newApi))) {
                 inputApiLive.setText(newApi);
                 newLiveApi = newApi;
-                if (newLiveApiName.isEmpty()) {
-                    newLiveApiName = newApiName;
-                    inputLiveName.setText(newLiveApiName);
-                }
             }
         }
         if (!newLiveApi.isEmpty()) {
             HistoryHelper.setLiveApiHistory(newLiveApi);
-            HistoryHelper.addNamedApi(HawkConfig.NAMED_LIVE_API_LIST, newLiveApiName, newLiveApi);
         }
         Hawk.put(HawkConfig.LIVE_API_URL, newLiveApi);
         if (listener != null) listener.onchange(newApi);
@@ -292,10 +215,8 @@ public class ApiDialog extends BaseDialog {
     public void setLocalApi(String api, boolean live) {
         if (live) {
             inputApiLive.setText(api);
-            inputLiveName.setText(HistoryHelper.findNamedApiName(HawkConfig.NAMED_LIVE_API_LIST, api));
         } else {
             inputApi.setText(api);
-            inputApiName.setText(HistoryHelper.findNamedApiName(HawkConfig.NAMED_API_LIST, api));
         }
     }
 

@@ -11,7 +11,6 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.tvbox.osc.R;
-import com.github.tvbox.osc.util.HawkConfig;
 import com.github.tvbox.osc.util.HistoryHelper;
 
 import org.jetbrains.annotations.NotNull;
@@ -77,11 +76,7 @@ public class ApiHistoryDialogAdapter extends ListAdapter<String, ApiHistoryDialo
     @Override
     public void onBindViewHolder(@NonNull @NotNull ApiHistoryDialogAdapter.SelectViewHolder holder, int position) {
         String value = data.get(position);
-        String named = HistoryHelper.findNamedApiName(HawkConfig.NAMED_API_LIST, value);
-        if (named.isEmpty()) {
-            named = HistoryHelper.findNamedApiName(HawkConfig.NAMED_LIVE_API_LIST, value);
-        }
-        String name = named.isEmpty() ? value : named + "（" + value + "）";
+        String name = value;
         if (HistoryHelper.isApiLineSource(value))
             name = "[仓] " + name;
         if (select.equals(value))
