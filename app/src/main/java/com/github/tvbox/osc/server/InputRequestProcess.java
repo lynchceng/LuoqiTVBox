@@ -42,15 +42,18 @@ public class InputRequestProcess implements RequestProcess {
                             break;
                         }
                         case "api": {
-                            mDataReceiver.onApiReceived(params.get("url").trim());
+                            String url = params.get("url");
+                            if (url != null) mDataReceiver.onApiReceived(url.trim(), params.get("name"));
                             break;
                         }
                         case "liveApi": {
-                            mDataReceiver.onLiveApiReceived(params.get("url").trim());
+                            String url = params.get("url");
+                            if (url != null) mDataReceiver.onLiveApiReceived(url.trim(), params.get("name"));
                             break;
                         }
                         case "danmuApi": {
-                            mDataReceiver.onDanmuApiReceived(params.get("url").trim());
+                            String url = params.get("url");
+                            if (url != null) mDataReceiver.onDanmuApiReceived(url.trim(), params.get("name"));
                             break;
                         }
                         case "push": {

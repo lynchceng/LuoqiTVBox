@@ -3,15 +3,15 @@ function search() {
 }
 
 function api() {
-    doAction('api', { url: $('#diy_api_url').val() });
+    doAction('api', { url: $('#diy_api_url').val(), name: $('#diy_api_name').val() });
 }
 
 function liveApi() {
-    doAction('liveApi', { url: $('#diy_live_api_url').val() });
+    doAction('liveApi', { url: $('#diy_live_api_url').val(), name: $('#diy_live_name').val() });
 }
 
 function danmuApi() {
-    doAction('danmuApi', { url: $('#diy_danmu_api_url').val() });
+    doAction('danmuApi', { url: $('#diy_danmu_api_url').val(), name: $('#diy_danmu_name').val() });
 }
 
 function push() {

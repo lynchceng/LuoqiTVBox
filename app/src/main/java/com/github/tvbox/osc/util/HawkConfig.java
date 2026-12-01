@@ -66,5 +66,9 @@ public class HawkConfig {
     public static final String DANMU_SIZE_SCALE = "danmu_size_scale";
     public static final String DANMU_RANDOM_COLOR = "danmu_random_color";
     public static final String DANMU_API = "danmu_api";
+    // 带名称的接口地址列表（元素格式：名称 + "\t" + 地址），独立于配置接口自带的线路列表
+    public static final String NAMED_API_LIST = "named_api_list";
+    public static final String NAMED_LIVE_API_LIST = "named_live_api_list";
+    public static final String DANMU_API_NAME = "danmu_api_name";
     public static boolean hotVodDelete;
 }
