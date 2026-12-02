@@ -20,8 +20,6 @@ import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.load.model.GlideUrl;
 import com.bumptech.glide.load.model.LazyHeaders;
-import com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool;
-import com.bumptech.glide.load.resource.bitmap.BitmapTransformation;
 import com.bumptech.glide.load.resource.bitmap.CenterCrop;
 import com.bumptech.glide.load.resource.bitmap.FitCenter;
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
@@ -170,7 +168,8 @@ public class ImgUtil {
 
     /**
      * 加载为背景图：中心裁剪 + 模糊，用于首页主视觉铺底。
-     * 模糊通过缩小再放大实现，无需额外依赖，兼容所有 API。
+     * 通过加载极小位图再由 ImageView 拉伸放大产生柔化模糊效果，
+     * 不使用 BitmapTransformation 子类，规避 Glide 版本签名差异。
      */
     public static void loadBlur(String url, ImageView view) {
         view.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -182,7 +181,8 @@ public class ImgUtil {
                 .format(DecodeFormat.PREFER_RGB_565)
                 .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
                 .dontAnimate()
-                .transform(new CenterCrop(), new BlurTransformation());
+                .centerCrop()
+                .override(32, 18);
         Glide.with(App.getInstance())
                 .asBitmap()
                 .load(getUrl(url))
@@ -356,37 +356,5 @@ public class ImgUtil {
                 return false;
             }
         };
-    }
-
-    /** 主视觉铺底模糊变换：缩小再放大，避免依赖 RenderScript，兼容性好。 */
-    private static class BlurTransformation extends BitmapTransformation {
-        private static final String ID = "ImgUtil.BlurTransformation";
-        private static final byte[] ID_BYTES = ID.getBytes();
-        private static final int SCALE = 12;
-
-        @Override
-        protected Bitmap transform(android.content.Context context, BitmapPool pool, Bitmap toTransform, int outWidth, int outHeight) {
-            int w = Math.max(1, toTransform.getWidth() / SCALE);
-            int h = Math.max(1, toTransform.getHeight() / SCALE);
-            Bitmap small = Bitmap.createScaledBitmap(toTransform, w, h, true);
-            Bitmap big = Bitmap.createScaledBitmap(small, toTransform.getWidth(), toTransform.getHeight(), true);
-            if (small != big && !small.isRecycled()) small.recycle();
-            return big;
-        }
-
-        @Override
-        public void updateDiskCacheKey(java.security.MessageDigest messageDigest) {
-            messageDigest.update(ID_BYTES);
-        }
-
-        @Override
-        public boolean equals(Object o) {
-            return o instanceof BlurTransformation;
-        }
-
-        @Override
-        public int hashCode() {
-            return ID.hashCode();
-        }
     }
 }
