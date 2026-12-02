@@ -184,6 +184,12 @@ public class HomeActivity extends BaseActivity {
             @Override
             public void onChanged() {
                 mGridView.post(() -> {
+                    // 首页频道分类条隐藏，焦点交给主视觉播放按钮
+                    if (mGridView.getVisibility() != View.VISIBLE) {
+                        View hero = mViewPager.findViewById(R.id.heroPlayBtn);
+                        if (hero != null && hero.getVisibility() == View.VISIBLE) hero.requestFocus();
+                        return;
+                    }
                     View firstChild = Objects.requireNonNull(mGridView.getLayoutManager()).findViewByPosition(0);
                     if (firstChild != null) {
                         mGridView.setSelectedPosition(0);
@@ -311,21 +317,23 @@ public class HomeActivity extends BaseActivity {
                 return true;
             }
         });
-        // 顶层导航条（纯增量，复用现有跳转与分类焦点逻辑）
+        // 顶层导航条
         this.topNavBar = findViewById(R.id.topNavBar);
         findViewById(R.id.navHome).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 FastClickCheckUtil.check(v);
+                // 首页频道：回到第 0 页，隐藏分类条，焦点进入主视觉
+                currentSelected = 0;
+                sortFocused = 0;
+                changeTop(false);
                 mViewPager.setCurrentItem(0, false);
-                mGridView.post(new Runnable() {
+                updateCategoryBar();
+                mViewPager.post(new Runnable() {
                     @Override
                     public void run() {
-                        View firstChild = mGridView.getLayoutManager() == null ? null : mGridView.getLayoutManager().findViewByPosition(0);
-                        if (firstChild != null) {
-                            mGridView.setSelectedPosition(0);
-                            firstChild.requestFocus();
-                        }
+                        View hero = mViewPager.findViewById(R.id.heroPlayBtn);
+                        if (hero != null && hero.getVisibility() == View.VISIBLE) hero.requestFocus();
                     }
                 });
             }
@@ -334,8 +342,20 @@ public class HomeActivity extends BaseActivity {
             @Override
             public void onClick(View v) {
                 FastClickCheckUtil.check(v);
+                // 点播频道：进入第 1 页，显示动态分类条
                 int target = sortAdapter.getData().size() > 1 ? 1 : 0;
+                currentSelected = target;
+                sortFocused = target;
+                changeTop(target != 0);
                 mViewPager.setCurrentItem(target, false);
+                updateCategoryBar();
+                mGridView.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        View firstChild = mGridView.getLayoutManager() == null ? null : mGridView.getLayoutManager().findViewByPosition(sortFocused);
+                        if (firstChild != null) mGridView.setSelectedPosition(sortFocused);
+                    }
+                });
             }
         });
         findViewById(R.id.navLive).setOnClickListener(new View.OnClickListener() {
@@ -378,6 +398,19 @@ public class HomeActivity extends BaseActivity {
     }
 
 
+    /** 首页频道隐藏动态分类条；点播频道显示。分类本身仍由线路接口生成。 */
+    private void updateCategoryBar() {
+        if (mGridView == null || topNavBar == null) return;
+        boolean show = currentSelected != 0 && sortAdapter != null && sortAdapter.getData().size() > 1;
+        mGridView.setVisibility(show ? View.VISIBLE : View.GONE);
+        // 焦点导航：首页下移到主视觉「立即播放」，点播下移到分类条
+        int nextFocus = show ? R.id.mGridView : R.id.heroPlayBtn;
+        for (int i = 0; i < topNavBar.getChildCount(); i++) {
+            View child = topNavBar.getChildAt(i);
+            if (child != null) child.setNextFocusDownId(nextFocus);
+        }
+    }
+
     private boolean skipNextUpdate = false;
 
     private void initViewModel() {
@@ -406,6 +439,7 @@ public class HomeActivity extends BaseActivity {
                 }
                 updateSortData(newSortData);
                 initViewPager(absXml);
+                updateCategoryBar();
                 updateHomeRec(absXml);
                 if (home != null && home.getName() != null && !home.getName().isEmpty()) tvName.setText(home.getName());
                 tvName.clearAnimation();
@@ -787,6 +821,7 @@ public class HomeActivity extends BaseActivity {
                 if (sortFocused != currentSelected) {
                     currentSelected = sortFocused;
                     mViewPager.setCurrentItem(sortFocused, false);
+                    updateCategoryBar();
                     changeTop(sortFocused != 0);
                     if (baseLazyFragment instanceof GridFragment && ((GridFragment) baseLazyFragment).shouldReloadOnSelect()) {
                         ((GridFragment) baseLazyFragment).forceRefresh();
@@ -1023,6 +1058,7 @@ public class HomeActivity extends BaseActivity {
         clearHomePages();
         sortAdapter.setNewData(DefaultConfig.adjustSort(ApiConfig.get().getHomeSourceBean().getKey(), new ArrayList<>(), true));
         initViewPager(null);
+        updateCategoryBar();
         tvName.clearAnimation();
     }
 

@@ -20,6 +20,8 @@ import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.load.model.GlideUrl;
 import com.bumptech.glide.load.model.LazyHeaders;
+import com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool;
+import com.bumptech.glide.load.resource.bitmap.BitmapTransformation;
 import com.bumptech.glide.load.resource.bitmap.CenterCrop;
 import com.bumptech.glide.load.resource.bitmap.FitCenter;
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
@@ -164,6 +166,28 @@ public class ImgUtil {
 
     public static void loadUrl(String url, ImageView view) {
         load(url, view, 10);
+    }
+
+    /**
+     * 加载为背景图：中心裁剪 + 模糊，用于首页主视觉铺底。
+     * 模糊通过缩小再放大实现，无需额外依赖，兼容所有 API。
+     */
+    public static void loadBlur(String url, ImageView view) {
+        view.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        if (isInvalidImageUrl(url)) {
+            view.setImageResource(com.github.tvbox.osc.R.drawable.icon_img_placeholder);
+            return;
+        }
+        RequestOptions options = new RequestOptions()
+                .format(DecodeFormat.PREFER_RGB_565)
+                .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
+                .dontAnimate()
+                .transform(new CenterCrop(), new BlurTransformation());
+        Glide.with(App.getInstance())
+                .asBitmap()
+                .load(getUrl(url))
+                .apply(options)
+                .into(view);
     }
 
     public static void loadVideoScreenshot(String uri, ImageView imageView, long frameTimeMicros) {
@@ -332,5 +356,37 @@ public class ImgUtil {
                 return false;
             }
         };
+    }
+
+    /** 主视觉铺底模糊变换：缩小再放大，避免依赖 RenderScript，兼容性好。 */
+    private static class BlurTransformation extends BitmapTransformation {
+        private static final String ID = "ImgUtil.BlurTransformation";
+        private static final byte[] ID_BYTES = ID.getBytes();
+        private static final int SCALE = 12;
+
+        @Override
+        protected Bitmap transform(android.content.Context context, BitmapPool pool, Bitmap toTransform, int outWidth, int outHeight) {
+            int w = Math.max(1, toTransform.getWidth() / SCALE);
+            int h = Math.max(1, toTransform.getHeight() / SCALE);
+            Bitmap small = Bitmap.createScaledBitmap(toTransform, w, h, true);
+            Bitmap big = Bitmap.createScaledBitmap(small, toTransform.getWidth(), toTransform.getHeight(), true);
+            if (small != big && !small.isRecycled()) small.recycle();
+            return big;
+        }
+
+        @Override
+        public void updateDiskCacheKey(java.security.MessageDigest messageDigest) {
+            messageDigest.update(ID_BYTES);
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof BlurTransformation;
+        }
+
+        @Override
+        public int hashCode() {
+            return ID.hashCode();
+        }
     }
 }

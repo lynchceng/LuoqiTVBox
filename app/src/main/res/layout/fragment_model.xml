@@ -1,8 +1,104 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:orientation="horizontal"
         android:padding="@dimen/vs_20">
+
+    <LinearLayout
+        android:id="@+id/settingNav"
+        android:layout_width="@dimen/vs_180"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:background="@color/tv_surface"
+        android:padding="@dimen/vs_10">
+
+        <TextView
+            android:id="@+id/navGroup1"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_50"
+            android:gravity="center_vertical"
+            android:background="@drawable/shape_setting_group_nav"
+            android:focusable="true"
+            android:paddingLeft="@dimen/vs_10"
+            android:text="数据源与线路"
+            android:textColor="@color/tv_text_primary"
+            android:textSize="@dimen/ts_22" />
+
+        <TextView
+            android:id="@+id/navGroup2"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_50"
+            android:layout_marginTop="@dimen/vs_5"
+            android:gravity="center_vertical"
+            android:background="@drawable/shape_setting_group_nav"
+            android:focusable="true"
+            android:paddingLeft="@dimen/vs_10"
+            android:text="播放与画质"
+            android:textColor="@color/tv_text_primary"
+            android:textSize="@dimen/ts_22" />
+
+        <TextView
+            android:id="@+id/navGroup3"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_50"
+            android:layout_marginTop="@dimen/vs_5"
+            android:gravity="center_vertical"
+            android:background="@drawable/shape_setting_group_nav"
+            android:focusable="true"
+            android:paddingLeft="@dimen/vs_10"
+            android:text="字幕与弹幕"
+            android:textColor="@color/tv_text_primary"
+            android:textSize="@dimen/ts_22" />
+
+        <TextView
+            android:id="@+id/navGroup4"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_50"
+            android:layout_marginTop="@dimen/vs_5"
+            android:gravity="center_vertical"
+            android:background="@drawable/shape_setting_group_nav"
+            android:focusable="true"
+            android:paddingLeft="@dimen/vs_10"
+            android:text="系统维护"
+            android:textColor="@color/tv_text_primary"
+            android:textSize="@dimen/ts_22" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/navPush"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_50"
+            android:gravity="center_vertical"
+            android:background="@drawable/shape_setting_group_nav"
+            android:focusable="true"
+            android:paddingLeft="@dimen/vs_10"
+            android:text="推送"
+            android:textColor="@color/tv_text_secondary"
+            android:textSize="@dimen/ts_22" />
+
+        <TextView
+            android:id="@+id/navTransfer"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_50"
+            android:layout_marginTop="@dimen/vs_5"
+            android:gravity="center_vertical"
+            android:background="@drawable/shape_setting_group_nav"
+            android:focusable="true"
+            android:paddingLeft="@dimen/vs_10"
+            android:text="传输"
+            android:textColor="@color/tv_text_secondary"
+            android:textSize="@dimen/ts_22" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1">
 
     <ScrollView
             android:layout_width="match_parent"
@@ -66,6 +162,14 @@
                         android:textColor="@android:color/white"
                         android:textSize="@dimen/ts_30" />
             </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/groupContainer1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:focusable="false"
+                android:focusableInTouchMode="false">
 
             <TextView
                 android:id="@+id/groupTitle1"
@@ -528,6 +632,17 @@
                 </LinearLayout>
             </LinearLayout>
 
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/groupContainer2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:focusable="false"
+                android:focusableInTouchMode="false"
+                android:visibility="gone">
+
             <TextView
                 android:id="@+id/groupTitle2"
                 android:text="播放与画质"
@@ -688,6 +803,17 @@
                 </LinearLayout>
             </LinearLayout>
 
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/groupContainer3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:focusable="false"
+                android:focusableInTouchMode="false"
+                android:visibility="gone">
 
             <TextView
                 android:id="@+id/groupTitle3"
@@ -949,6 +1075,17 @@
 
 
             </LinearLayout>
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/groupContainer4"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:focusable="false"
+                android:focusableInTouchMode="false"
+                android:visibility="gone">
 
             <TextView
                 android:id="@+id/groupTitle4"
@@ -1486,6 +1623,9 @@
 
             </LinearLayout>
 
+            </LinearLayout>
+
         </LinearLayout>
     </ScrollView>
-</FrameLayout>
+    </FrameLayout>
+</LinearLayout>
