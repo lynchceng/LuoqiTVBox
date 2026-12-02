@@ -10,7 +10,8 @@
         android:layout_width="@dimen/vs_180"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:background="@color/tv_surface"
+        android:layout_marginRight="@dimen/vs_10"
+        android:background="@drawable/shape_panel_round"
         android:padding="@dimen/vs_10">
 
         <TextView
@@ -98,9 +99,11 @@
     <FrameLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
+        android:background="@drawable/shape_panel_round"
         android:layout_weight="1">
 
     <ScrollView
+            android:id="@+id/settingScroll"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="top|center_horizontal"

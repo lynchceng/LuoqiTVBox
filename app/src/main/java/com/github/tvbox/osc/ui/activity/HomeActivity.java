@@ -184,10 +184,12 @@ public class HomeActivity extends BaseActivity {
             @Override
             public void onChanged() {
                 mGridView.post(() -> {
-                    // 首页频道分类条隐藏，焦点交给主视觉播放按钮
+                    // 首页频道分类条隐藏，焦点交给首页推荐位
                     if (mGridView.getVisibility() != View.VISIBLE) {
-                        View hero = mViewPager.findViewById(R.id.heroPlayBtn);
-                        if (hero != null && hero.getVisibility() == View.VISIBLE) hero.requestFocus();
+                        View target = mViewPager.findViewById(R.id.continueList);
+                        if (target == null || target.getVisibility() != View.VISIBLE)
+                            target = mViewPager.findViewById(R.id.tvHotList);
+                        if (target != null && target.getVisibility() == View.VISIBLE) target.requestFocus();
                         return;
                     }
                     View firstChild = Objects.requireNonNull(mGridView.getLayoutManager()).findViewByPosition(0);
@@ -323,7 +325,7 @@ public class HomeActivity extends BaseActivity {
             @Override
             public void onClick(View v) {
                 FastClickCheckUtil.check(v);
-                // 首页频道：回到第 0 页，隐藏分类条，焦点进入主视觉
+                // 首页频道：回到第 0 页，隐藏分类条，焦点进入内容区
                 currentSelected = 0;
                 sortFocused = 0;
                 changeTop(false);
@@ -332,30 +334,19 @@ public class HomeActivity extends BaseActivity {
                 mViewPager.post(new Runnable() {
                     @Override
                     public void run() {
-                        View hero = mViewPager.findViewById(R.id.heroPlayBtn);
-                        if (hero != null && hero.getVisibility() == View.VISIBLE) hero.requestFocus();
+                        View target = mViewPager.findViewById(R.id.continueList);
+                        if (target == null || target.getVisibility() != View.VISIBLE)
+                            target = mViewPager.findViewById(R.id.tvHotList);
+                        if (target != null && target.getVisibility() == View.VISIBLE) target.requestFocus();
                     }
                 });
             }
         });
-        findViewById(R.id.navVod).setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.navSource).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 FastClickCheckUtil.check(v);
-                // 点播频道：进入第 1 页，显示动态分类条
-                int target = sortAdapter.getData().size() > 1 ? 1 : 0;
-                currentSelected = target;
-                sortFocused = target;
-                changeTop(target != 0);
-                mViewPager.setCurrentItem(target, false);
-                updateCategoryBar();
-                mGridView.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        View firstChild = mGridView.getLayoutManager() == null ? null : mGridView.getLayoutManager().findViewByPosition(sortFocused);
-                        if (firstChild != null) mGridView.setSelectedPosition(sortFocused);
-                    }
-                });
+                showSourceSwitchDialog();
             }
         });
         findViewById(R.id.navLive).setOnClickListener(new View.OnClickListener() {
@@ -403,12 +394,50 @@ public class HomeActivity extends BaseActivity {
         if (mGridView == null || topNavBar == null) return;
         boolean show = currentSelected != 0 && sortAdapter != null && sortAdapter.getData().size() > 1;
         mGridView.setVisibility(show ? View.VISIBLE : View.GONE);
-        // 焦点导航：首页下移到主视觉「立即播放」，点播下移到分类条
-        int nextFocus = show ? R.id.mGridView : R.id.heroPlayBtn;
+        // 焦点导航：首页下移到推荐位，点播下移到分类条
+        int nextFocus = show ? R.id.mGridView : R.id.tvHotList;
         for (int i = 0; i < topNavBar.getChildCount(); i++) {
             View child = topNavBar.getChildAt(i);
             if (child != null) child.setNextFocusDownId(nextFocus);
         }
+    }
+
+    /** 首页顶部导航"切源"：弹出网格站点选择，切换后刷新首页。 */
+    private void showSourceSwitchDialog() {
+        List<SourceBean> sites = ApiConfig.get().getSwitchSourceBeanList();
+        if (sites.isEmpty()) {
+            Toast.makeText(mContext, "暂无可切换的站点，请先在设置中添加配置", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        SelectDialog<SourceBean> dialog = new SelectDialog<>(this);
+        dialog.setTip("请选择数据源");
+        int select = sites.indexOf(ApiConfig.get().getHomeSourceBean());
+        if (select < 0) select = 0;
+        dialog.setAdapter(new SelectDialogAdapter.SelectDialogInterface<SourceBean>() {
+            @Override
+            public void click(SourceBean value, int pos) {
+                dialog.dismiss();
+                if (value == null || value.getKey().equals(ApiConfig.get().getHomeSourceBean().getKey())) return;
+                ApiConfig.get().setSourceBean(value);
+                refreshHome(false);
+            }
+
+            @Override
+            public String getDisplay(SourceBean val) {
+                return val.getName();
+            }
+        }, new DiffUtil.ItemCallback<SourceBean>() {
+            @Override
+            public boolean areItemsTheSame(@NonNull @NotNull SourceBean oldItem, @NonNull @NotNull SourceBean newItem) {
+                return oldItem == newItem;
+            }
+
+            @Override
+            public boolean areContentsTheSame(@NonNull @NotNull SourceBean oldItem, @NonNull @NotNull SourceBean newItem) {
+                return oldItem.getKey().equals(newItem.getKey());
+            }
+        }, sites, select, 3);
+        dialog.show();
     }
 
     private boolean skipNextUpdate = false;

@@ -2,6 +2,8 @@ package com.github.tvbox.osc.ui.dialog;
 
 import android.content.Context;
 import android.os.Bundle;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -13,6 +15,7 @@ import com.github.tvbox.osc.R;
 import com.github.tvbox.osc.ui.adapter.SelectDialogAdapter;
 import com.owen.tvrecyclerview.widget.GridLayoutManager;
 import com.owen.tvrecyclerview.widget.TvRecyclerView;
+import com.owen.tvrecyclerview.widget.V7GridLayoutManager;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -41,10 +44,30 @@ public class SelectDialog<T> extends BaseDialog {
     public void setAdapter(SelectDialogAdapter.SelectDialogInterface<T> sourceBeanSelectDialogInterface,
                            DiffUtil.ItemCallback<T> sourceBeanItemCallback,
                            List<T> data, int select) {
+        setAdapter(sourceBeanSelectDialogInterface, sourceBeanItemCallback, data, select, 1);
+    }
+
+    /**
+     * spanCount &gt; 1 时使用网格布局（一行多个），并加宽对话框，适配 TV 遥控器选择大量站点。
+     */
+    public void setAdapter(SelectDialogAdapter.SelectDialogInterface<T> sourceBeanSelectDialogInterface,
+                           DiffUtil.ItemCallback<T> sourceBeanItemCallback,
+                           List<T> data, int select, int spanCount) {
+        if (spanCount > 1) {
+            View root = findViewById(R.id.cl_root);
+            if (root != null) {
+                ViewGroup.LayoutParams lp = root.getLayoutParams();
+                lp.width = (int) getContext().getResources().getDimension(R.dimen.vs_720);
+                root.setLayoutParams(lp);
+            }
+        }
         final int selectIdx = select;
         SelectDialogAdapter<T> adapter = new SelectDialogAdapter<>(sourceBeanSelectDialogInterface, sourceBeanItemCallback);
         adapter.setData(data, select);
         TvRecyclerView tvRecyclerView = findViewById(R.id.list);
+        if (spanCount > 1) {
+            tvRecyclerView.setLayoutManager(new V7GridLayoutManager(getContext(), spanCount));
+        }
         tvRecyclerView.setAdapter(adapter);
         tvRecyclerView.setSelectedPosition(select);
         if (select<10){

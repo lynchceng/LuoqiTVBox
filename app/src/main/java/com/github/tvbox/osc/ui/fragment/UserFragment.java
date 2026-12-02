@@ -72,11 +72,10 @@ public class UserFragment extends BaseLazyFragment {
     private List<Movie.Video> homeSourceRec;
     public static TvRecyclerView tvHotList;
     private SourceViewModel sourceViewModel;
-    private View heroBanner, continueWrapper;
-    private TextView heroTitle, heroMeta, heroDesc;
-    private ImageView heroPoster;
+    private View continueWrapper;
     private TvRecyclerView continueList;
     private HomeHotVodAdapter continueAdapter;
+    private int lastRecMode = -1;
 
     public static UserFragment newInstance() {
         return new UserFragment();
@@ -94,27 +93,58 @@ public class UserFragment extends BaseLazyFragment {
     @Override
     protected void onFragmentResume() {
         super.onFragmentResume();
+        applyHotListLayout();
+        refreshHomeRec();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // 从设置页返回时刷新首页推荐（推荐模式可能已变更）
+        applyHotListLayout();
+        refreshHomeRec();
+    }
+
+    /** 按推荐样式设置推荐位布局（网格/横向列表）。 */
+    private void applyHotListLayout() {
+        if (tvHotList == null) return;
+        int paddingLeft = -tvHotList.mHorizontalSpacingWithMargins / 2 + getResources().getDimensionPixelSize(R.dimen.vs_6);
+        int paddingTop = getResources().getDimensionPixelSize(R.dimen.vs_20);
+        int paddingRight = -tvHotList.mHorizontalSpacingWithMargins / 2 + getResources().getDimensionPixelSize(R.dimen.vs_6);
+        int paddingBottom = getResources().getDimensionPixelSize(R.dimen.vs_20);
         if (Hawk.get(HawkConfig.HOME_REC_STYLE, false)) {
             tvHotList.setVisibility(View.VISIBLE);
             tvHotList.setHasFixedSize(true);
             int spanCount = 5;
             if(style!=null && Hawk.get(HawkConfig.HOME_REC, HawkConfig.DEFAULT_HOME_REC) == 1)spanCount=ImgUtil.spanCountByStyle(style,spanCount);
             tvHotList.setLayoutManager(new V7GridLayoutManager(this.mContext, spanCount));
-            int paddingLeft = -tvHotList.mHorizontalSpacingWithMargins / 2 + getResources().getDimensionPixelSize(R.dimen.vs_6);
-            int paddingTop = getResources().getDimensionPixelSize(R.dimen.vs_20);
-            int paddingRight = -tvHotList.mHorizontalSpacingWithMargins / 2 + getResources().getDimensionPixelSize(R.dimen.vs_6);
-            int paddingBottom = getResources().getDimensionPixelSize(R.dimen.vs_20);
-            tvHotList.setPadding(paddingLeft, paddingTop, paddingRight, paddingBottom);
         } else {
             tvHotList.setVisibility(View.VISIBLE);
             tvHotList.setLayoutManager(new V7LinearLayoutManager(this.mContext, V7LinearLayoutManager.HORIZONTAL, false));
-            int paddingLeft = -tvHotList.mHorizontalSpacingWithMargins / 2 + getResources().getDimensionPixelSize(R.dimen.vs_6);
-            int paddingTop = getResources().getDimensionPixelSize(R.dimen.vs_20);
-            int paddingRight = -tvHotList.mHorizontalSpacingWithMargins / 2 + getResources().getDimensionPixelSize(R.dimen.vs_6);
-            int paddingBottom = getResources().getDimensionPixelSize(R.dimen.vs_20);
-            tvHotList.setPadding(paddingLeft, paddingTop, paddingRight, paddingBottom);
         }
-        if (Hawk.get(HawkConfig.HOME_REC, HawkConfig.DEFAULT_HOME_REC) == 2) {
+        tvHotList.setPadding(paddingLeft, paddingTop, paddingRight, paddingBottom);
+    }
+
+    /**
+     * 按当前推荐模式加载数据：
+     * 0/默认=豆瓣热播；1=站点推荐（无数据回退豆瓣）；2=观看历史（无记录回退豆瓣）。
+     * 设置页修改后返回主页立即生效。
+     */
+    private void refreshHomeRec() {
+        if (homeHotVodAdapter == null || tvHotList == null) return;
+        int mode = Hawk.get(HawkConfig.HOME_REC, HawkConfig.DEFAULT_HOME_REC);
+        if (mode == lastRecMode && homeHotVodAdapter.getData() != null && !homeHotVodAdapter.getData().isEmpty()) {
+            return;
+        }
+        lastRecMode = mode;
+        if (mode == 1 && homeSourceRec != null && !homeSourceRec.isEmpty()) {
+            if (style == null) style = ImgUtil.initStyle();
+            String label = "站点推荐";
+            com.github.tvbox.osc.bean.SourceBean recSource = ApiConfig.get().getSource(homeSourceRec.get(0).sourceKey);
+            if (recSource != null && recSource.getName() != null && !recSource.getName().isEmpty()) label = recSource.getName();
+            homeHotVodAdapter.setTvRate(label);
+            homeHotVodAdapter.setNewData(homeSourceRec);
+        } else if (mode == 2) {
             List<VodInfo> allVodRecord = RoomDataManger.getAllVodRecord(20);
             List<Movie.Video> vodList = new ArrayList<>();
             for (VodInfo vodInfo : allVodRecord) {
@@ -127,7 +157,15 @@ public class UserFragment extends BaseLazyFragment {
                     vod.note = "上次看到" + vodInfo.playNote;
                 vodList.add(vod);
             }
-            homeHotVodAdapter.setNewData(vodList);
+            if (!vodList.isEmpty()) {
+                homeHotVodAdapter.setNewData(vodList);
+            } else {
+                homeHotVodAdapter.setTvRate("豆瓣热播");
+                setDouBanData(homeHotVodAdapter);
+            }
+        } else {
+            homeHotVodAdapter.setTvRate("豆瓣热播");
+            setDouBanData(homeHotVodAdapter);
         }
     }
 
@@ -167,10 +205,13 @@ public class UserFragment extends BaseLazyFragment {
             style=ImgUtil.initStyle();
         }
         String tvRate="";
-        if(Hawk.get(HawkConfig.HOME_REC, HawkConfig.DEFAULT_HOME_REC) == 0){
+        int initRecMode = Hawk.get(HawkConfig.HOME_REC, HawkConfig.DEFAULT_HOME_REC);
+        if(initRecMode == 0){
             tvRate="豆瓣热播";
-        }else if(Hawk.get(HawkConfig.HOME_REC, HawkConfig.DEFAULT_HOME_REC) == 1){
-          tvRate= homeSourceRec!=null?"站点推荐":"豆瓣热播";
+        }else if(initRecMode == 1){
+          tvRate= homeSourceRec!=null && !homeSourceRec.isEmpty()?"站点推荐":"豆瓣热播";
+        }else if(initRecMode == 2){
+          tvRate="观看历史";
         }
         homeHotVodAdapter = new HomeHotVodAdapter(style,tvRate);
         homeHotVodAdapter.setOnItemClickListener(new BaseQuickAdapter.OnItemClickListener() {
@@ -249,17 +290,11 @@ public class UserFragment extends BaseLazyFragment {
         });
         tvHotList.setAdapter(homeHotVodAdapter);
 
-        initHomeHotVod(homeHotVodAdapter);
-        heroBanner = findViewById(R.id.heroBanner);
+        refreshHomeRec();
         continueWrapper = findViewById(R.id.continueWrapper);
-        heroTitle = findViewById(R.id.heroTitle);
-        heroMeta = findViewById(R.id.heroMeta);
-        heroDesc = findViewById(R.id.heroDesc);
-        heroPoster = findViewById(R.id.heroPoster);
         continueList = findViewById(R.id.continueList);
-        if (heroBanner != null) heroBanner.setVisibility(View.GONE);
         if (continueWrapper != null) continueWrapper.setVisibility(View.GONE);
-        fillHomeExtras();
+        fillContinue();
         sourceViewModel.actionResult.observe(this, new Observer<JSONObject>() {
             @Override
             public void onChanged(JSONObject jsonObject) {
@@ -270,55 +305,7 @@ public class UserFragment extends BaseLazyFragment {
         });
     }
 
-    private void fillHomeExtras() {
-        Movie.Video hero = null;
-        if (homeSourceRec != null && !homeSourceRec.isEmpty()) {
-            hero = homeSourceRec.get(0);
-        } else {
-            String hotJson = Hawk.get("home_hot", "");
-            if (!hotJson.isEmpty()) {
-                ArrayList<Movie.Video> hots = loadHots(hotJson);
-                if (hots != null && !hots.isEmpty()) hero = hots.get(0);
-            }
-        }
-        if (hero != null) {
-            final Movie.Video heroVod = hero;
-            if (heroTitle != null) heroTitle.setText(heroVod.name);
-            if (heroMeta != null) heroMeta.setText(buildHeroMeta(heroVod));
-            if (heroDesc != null) heroDesc.setText(heroVod.note);
-            if (heroPoster != null) {
-                ImgUtil.load(heroVod.pic, heroPoster, AutoSizeUtils.mm2px(mContext, 3),
-                        AutoSizeUtils.mm2px(mContext, 130),
-                        AutoSizeUtils.mm2px(mContext, 190), heroVod.name);
-            }
-            ImageView heroBackdrop = findViewById(R.id.heroBackdrop);
-            if (heroBackdrop != null) ImgUtil.loadBlur(heroVod.pic, heroBackdrop);
-            View heroPlayBtn = findViewById(R.id.heroPlayBtn);
-            if (heroPlayBtn != null) {
-                heroPlayBtn.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        FastClickCheckUtil.check(v);
-                        if (heroVod.id != null && heroVod.id.startsWith("msearch:")) {
-                            jumpSearch(heroVod);
-                        } else if (heroVod.id != null && !heroVod.id.isEmpty()) {
-                            Bundle bundle = new Bundle();
-                            bundle.putString("id", heroVod.id);
-                            bundle.putString("sourceKey", heroVod.sourceKey);
-                            bundle.putString("title", heroVod.name);
-                            bundle.putString("picture", heroVod.pic);
-                            jumpActivity(DetailActivity.class, bundle);
-                        } else {
-                            Bundle bundle = new Bundle();
-                            bundle.putString("title", heroVod.name);
-                            jumpActivity(FastSearchActivity.class, bundle);
-                        }
-                    }
-                });
-            }
-            if (heroBanner != null) heroBanner.setVisibility(View.VISIBLE);
-        }
-
+    private void fillContinue() {
         List<VodInfo> records = RoomDataManger.getAllVodRecord(10);
         if (records != null && !records.isEmpty()) {
             List<Movie.Video> vodList = new ArrayList<>();
@@ -354,18 +341,6 @@ public class UserFragment extends BaseLazyFragment {
             }
             if (!vodList.isEmpty() && continueWrapper != null) continueWrapper.setVisibility(View.VISIBLE);
         }
-    }
-
-    private void initHomeHotVod(HomeHotVodAdapter adapter) {
-        if (Hawk.get(HawkConfig.HOME_REC, HawkConfig.DEFAULT_HOME_REC) == 1) {
-            if (homeSourceRec != null) {
-                adapter.setNewData(homeSourceRec);
-                return;
-            }
-        } else if (Hawk.get(HawkConfig.HOME_REC, HawkConfig.DEFAULT_HOME_REC) == 2) {
-            return;
-        }
-        setDouBanData(adapter);
     }
 
     private void setDouBanData(HomeHotVodAdapter adapter) {
@@ -436,17 +411,6 @@ public class UserFragment extends BaseLazyFragment {
 
         }
         return result;
-    }
-
-    private String buildHeroMeta(Movie.Video vod) {
-        StringBuilder sb = new StringBuilder();
-        if (vod.sourceKey != null && !vod.sourceKey.isEmpty()) {
-            com.github.tvbox.osc.bean.SourceBean source = ApiConfig.get().getSource(vod.sourceKey);
-            if (source != null && source.getName() != null) sb.append(source.getName());
-        }
-        if (sb.length() == 0) sb.append("站点推荐");
-        if (vod.action != null && !vod.action.isEmpty()) sb.append(" · 精选");
-        return sb.toString();
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)

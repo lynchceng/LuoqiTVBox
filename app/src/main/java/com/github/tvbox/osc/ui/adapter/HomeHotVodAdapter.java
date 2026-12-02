@@ -1,5 +1,6 @@
 package com.github.tvbox.osc.ui.adapter;
 
+import android.annotation.SuppressLint;
 import android.text.TextUtils;
 import android.view.View;
 import android.view.ViewGroup;
@@ -33,6 +34,13 @@ public class HomeHotVodAdapter extends BaseQuickAdapter<Movie.Video, BaseViewHol
         }
         this.style = style;
         this.tvRateValue = tvRate;
+    }
+
+    /** 更新角标文案并刷新（推荐模式切换时调用）。 */
+    @SuppressLint("NotifyDataSetChanged")
+    public void setTvRate(String tvRate) {
+        this.tvRateValue = tvRate;
+        notifyDataSetChanged();
     }
 
     @Override

@@ -11,6 +11,7 @@ import android.provider.OpenableColumns;
 import android.os.Handler;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -26,7 +27,9 @@ import com.github.tvbox.osc.bean.IJKCode;
 import com.github.tvbox.osc.bean.SourceBean;
 import com.github.tvbox.osc.event.RefreshEvent;
 import com.github.tvbox.osc.ui.activity.LocalFileActivity;
+import com.github.tvbox.osc.ui.activity.PushActivity;
 import com.github.tvbox.osc.ui.activity.SettingActivity;
+import com.github.tvbox.osc.ui.activity.TransferActivity;
 import com.github.tvbox.osc.ui.adapter.ApiHistoryDialogAdapter;
 import com.github.tvbox.osc.ui.adapter.SelectDialogAdapter;
 import com.github.tvbox.osc.ui.dialog.AboutDialog;
@@ -277,7 +280,7 @@ public class ModelSettingFragment extends BaseLazyFragment {
                         public boolean areContentsTheSame(@NonNull @NotNull SourceBean oldItem, @NonNull @NotNull SourceBean newItem) {
                             return oldItem.getKey().equals(newItem.getKey());
                         }
-                    }, sites, select);
+                    }, sites, select, 3);
                     dialog.show();
                 }
             }
@@ -810,6 +813,53 @@ public class ModelSettingFragment extends BaseLazyFragment {
 
         findViewById(R.id.llIjkCachePlay).setOnClickListener((view -> onClickIjkCachePlay(view)));
         findViewById(R.id.llClearCache).setOnClickListener((view -> onClickClearCache(view)));
+        initGroupNav();
+    }
+
+    /** 设置页左侧分组导航：四组设置切换 + 推送/传输工具入口。 */
+    private void initGroupNav() {
+        final int[] navIds = {R.id.navGroup1, R.id.navGroup2, R.id.navGroup3, R.id.navGroup4};
+        final int[] containerIds = {R.id.groupContainer1, R.id.groupContainer2, R.id.groupContainer3, R.id.groupContainer4};
+        for (int i = 0; i < navIds.length; i++) {
+            final int index = i;
+            findViewById(navIds[i]).setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    FastClickCheckUtil.check(v);
+                    switchGroup(index, navIds, containerIds);
+                }
+            });
+        }
+        View push = findViewById(R.id.navPush);
+        if (push != null) push.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                FastClickCheckUtil.check(v);
+                jumpActivity(PushActivity.class);
+            }
+        });
+        View transfer = findViewById(R.id.navTransfer);
+        if (transfer != null) transfer.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                FastClickCheckUtil.check(v);
+                jumpActivity(TransferActivity.class);
+            }
+        });
+        switchGroup(0, navIds, containerIds);
+    }
+
+    private void switchGroup(int selected, int[] navIds, int[] containerIds) {
+        for (int i = 0; i < navIds.length; i++) {
+            View nav = findViewById(navIds[i]);
+            if (nav != null) nav.setSelected(i == selected);
+            View container = findViewById(containerIds[i]);
+            if (container != null) container.setVisibility(i == selected ? View.VISIBLE : View.GONE);
+        }
+        View scroll = findViewById(R.id.settingScroll);
+        if (scroll instanceof ScrollView) {
+            ((ScrollView) scroll).smoothScrollTo(0, 0);
+        }
     }
 
     private void restartAppAfterConfigChanged() {

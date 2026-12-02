@@ -83,7 +83,7 @@
                 android:textSize="@dimen/ts_22" />
 
             <TextView
-                android:id="@+id/navVod"
+                android:id="@+id/navSource"
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="match_parent"
@@ -91,7 +91,7 @@
                 android:background="@drawable/shape_nav_focus"
                 android:focusable="true"
                 android:nextFocusDown="@id/mViewPager"
-                android:text="点播"
+                android:text="切源"
                 android:textColor="@color/tv_text_primary"
                 android:textSize="@dimen/ts_22" />
 
