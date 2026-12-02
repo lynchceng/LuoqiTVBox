@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.animation.BounceInterpolator;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -75,6 +76,10 @@ public class UserFragment extends BaseLazyFragment implements View.OnClickListen
     private List<Movie.Video> homeSourceRec;
     public static TvRecyclerView tvHotList;
     private SourceViewModel sourceViewModel;
+    private View heroBanner, continueWrapper;
+    private TextView heroTitle, heroDesc;
+    private TvRecyclerView continueList;
+    private HomeHotVodAdapter continueAdapter;
 
     public static UserFragment newInstance() {
         return new UserFragment();
@@ -270,6 +275,14 @@ public class UserFragment extends BaseLazyFragment implements View.OnClickListen
         tvHotList.setAdapter(homeHotVodAdapter);
 
         initHomeHotVod(homeHotVodAdapter);
+        heroBanner = findViewById(R.id.heroBanner);
+        continueWrapper = findViewById(R.id.continueWrapper);
+        heroTitle = findViewById(R.id.heroTitle);
+        heroDesc = findViewById(R.id.heroDesc);
+        continueList = findViewById(R.id.continueList);
+        if (heroBanner != null) heroBanner.setVisibility(View.GONE);
+        if (continueWrapper != null) continueWrapper.setVisibility(View.GONE);
+        fillHomeExtras();
         sourceViewModel.actionResult.observe(this, new Observer<JSONObject>() {
             @Override
             public void onChanged(JSONObject jsonObject) {
@@ -278,6 +291,76 @@ public class UserFragment extends BaseLazyFragment implements View.OnClickListen
                 if (!msg.isEmpty()) Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private void fillHomeExtras() {
+        Movie.Video hero = null;
+        if (homeSourceRec != null && !homeSourceRec.isEmpty()) {
+            hero = homeSourceRec.get(0);
+        } else {
+            String hotJson = Hawk.get("home_hot", "");
+            if (!hotJson.isEmpty()) {
+                ArrayList<Movie.Video> hots = loadHots(hotJson);
+                if (hots != null && !hots.isEmpty()) hero = hots.get(0);
+            }
+        }
+        if (hero != null) {
+            final Movie.Video heroVod = hero;
+            if (heroTitle != null) heroTitle.setText(heroVod.name);
+            if (heroDesc != null) heroDesc.setText(heroVod.note);
+            View heroPlayBtn = findViewById(R.id.heroPlayBtn);
+            if (heroPlayBtn != null) {
+                heroPlayBtn.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        FastClickCheckUtil.check(v);
+                        Bundle bundle = new Bundle();
+                        bundle.putString("id", heroVod.id);
+                        bundle.putString("sourceKey", heroVod.sourceKey);
+                        bundle.putString("title", heroVod.name);
+                        bundle.putString("picture", heroVod.pic);
+                        jumpActivity(DetailActivity.class, bundle);
+                    }
+                });
+            }
+            if (heroBanner != null) heroBanner.setVisibility(View.VISIBLE);
+        }
+
+        List<VodInfo> records = RoomDataManger.getAllVodRecord(10);
+        if (records != null && !records.isEmpty()) {
+            List<Movie.Video> vodList = new ArrayList<>();
+            for (VodInfo vodInfo : records) {
+                if (vodInfo == null) continue;
+                Movie.Video vod = new Movie.Video();
+                vod.id = vodInfo.id;
+                vod.sourceKey = vodInfo.sourceKey;
+                vod.name = vodInfo.name;
+                vod.pic = vodInfo.pic;
+                if (vodInfo.playNote != null && !vodInfo.playNote.isEmpty())
+                    vod.note = "上次看到" + vodInfo.playNote;
+                vodList.add(vod);
+            }
+            if (!vodList.isEmpty() && continueList != null) {
+                continueList.setLayoutManager(new V7LinearLayoutManager(mContext, V7LinearLayoutManager.HORIZONTAL, false));
+                continueAdapter = new HomeHotVodAdapter(ImgUtil.initStyle(), "继续观看");
+                continueAdapter.setOnItemClickListener(new BaseQuickAdapter.OnItemClickListener() {
+                    @Override
+                    public void onItemClick(BaseQuickAdapter adapter, View view, int position) {
+                        Movie.Video vod = (Movie.Video) adapter.getItem(position);
+                        if (vod == null) return;
+                        Bundle bundle = new Bundle();
+                        bundle.putString("id", vod.id);
+                        bundle.putString("sourceKey", vod.sourceKey);
+                        bundle.putString("title", vod.name);
+                        bundle.putString("picture", vod.pic);
+                        jumpActivity(DetailActivity.class, bundle);
+                    }
+                });
+                continueList.setAdapter(continueAdapter);
+                continueAdapter.setNewData(vodList);
+            }
+            if (!vodList.isEmpty() && continueWrapper != null) continueWrapper.setVisibility(View.VISIBLE);
+        }
     }
 
     private void initHomeHotVod(HomeHotVodAdapter adapter) {

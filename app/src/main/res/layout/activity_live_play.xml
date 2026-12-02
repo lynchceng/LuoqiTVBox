@@ -64,6 +64,7 @@
 		android:layout_gravity="left|center_vertical"
 		android:layout_margin="0dp"
 		android:baselineAligned="false"
+		android:background="@color/tv_surface"
 		android:orientation="horizontal"
 		android:padding="0dp">
 
@@ -500,11 +501,11 @@
 			android:layout_toRightOf="@+id/channelinfo"
 			android:gravity="center"
 			android:text=""
-			android:textColor="@color/color_FFFFFF"
+			android:textColor="@color/tv_text_secondary"
 			android:textSize="@dimen/ts_26" />
 		<com.github.tvbox.osc.ui.tv.widget.MarqueeTextView
 			android:textSize="@dimen/ts_26"
-			android:textColor="@color/color_FFFFFF"
+			android:textColor="@color/tv_text_secondary"
 			android:ellipsize="marquee"
 			android:id="@+id/tv_current_program_time"
 			android:fontFamily="monospace"
@@ -533,7 +534,7 @@
 			android:paddingRight="@dimen/vs_20"
 			android:singleLine="true"
 			android:text=""
-			android:textColor="@color/color_FFFFFF"
+			android:textColor="@color/tv_text_secondary"
 			android:textSize="@dimen/ts_26" />
 		<View
 			android:id="@+id/view_line"
@@ -545,7 +546,7 @@
 			android:layout_alignBottom="@+id/tv_current_program_name" />
 		<TextView
 			android:textSize="@dimen/ts_26"
-			android:textColor="@color/color_FFFFFF"
+			android:textColor="@color/tv_text_secondary"
 			android:id="@+id/tv_next_program"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
@@ -556,7 +557,7 @@
 			android:layout_alignParentBottom="true" />
 		<com.github.tvbox.osc.ui.tv.widget.MarqueeTextView
 			android:textSize="@dimen/ts_26"
-			android:textColor="@color/color_FFFFFF"
+			android:textColor="@color/tv_text_secondary"
 			android:id="@+id/tv_next_program_time"
 			android:fontFamily="monospace"
 			android:textScaleX="0.95"
@@ -585,7 +586,7 @@
 			android:paddingRight="@dimen/vs_20"
 			android:singleLine="true"
 			android:text=""
-			android:textColor="@color/color_FFFFFF"
+			android:textColor="@color/tv_text_secondary"
 			android:textSize="@dimen/ts_26" />
 
 		<RelativeLayout

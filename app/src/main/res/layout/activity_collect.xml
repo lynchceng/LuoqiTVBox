@@ -8,6 +8,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@color/tv_surface"
         android:orientation="horizontal"
         android:paddingLeft="@dimen/vs_50"
         android:paddingTop="@dimen/vs_20"
@@ -20,7 +21,7 @@
             android:drawablePadding="@dimen/vs_10"
             android:gravity="center"
             android:text="收藏夹"
-            android:textColor="@android:color/white"
+            android:textColor="@color/tv_text_primary"
             android:textSize="@dimen/ts_34"
             android:textStyle="bold" />
 

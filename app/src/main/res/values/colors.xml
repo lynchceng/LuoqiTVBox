@@ -53,4 +53,14 @@
 
 
 
+    <!-- TV 重构语义令牌 -->
+    <color name="tv_surface">#1D202A</color>
+    <color name="tv_surface_raised">#2A2E3A</color>
+    <color name="tv_text_primary">#FFFFFF</color>
+    <color name="tv_text_secondary">#C7CBD4</color>
+    <color name="tv_text_tertiary">#8E94A3</color>
+    <color name="tv_accent">#2A7FE0</color>
+    <color name="tv_focus_ring">#FFFFFF</color>
+    <color name="tv_scrim">#D9000000</color>
+
 </resources>

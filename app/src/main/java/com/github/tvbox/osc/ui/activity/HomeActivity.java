@@ -83,6 +83,7 @@ import me.jessyan.autosize.utils.AutoSizeUtils;
 public class HomeActivity extends BaseActivity {
     private LinearLayout topLayout;
     private LinearLayout contentLayout;
+    private LinearLayout topNavBar;
     private TextView tvDate;
     private TextView tvName;
     private TvRecyclerView mGridView;
@@ -308,6 +309,68 @@ public class HomeActivity extends BaseActivity {
             public boolean onLongClick(View v) {
                 jumpActivity(SettingActivity.class);
                 return true;
+            }
+        });
+        // 顶层导航条（纯增量，复用现有跳转与分类焦点逻辑）
+        this.topNavBar = findViewById(R.id.topNavBar);
+        findViewById(R.id.navHome).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                FastClickCheckUtil.check(v);
+                mViewPager.setCurrentItem(0, false);
+                mGridView.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        View firstChild = mGridView.getLayoutManager() == null ? null : mGridView.getLayoutManager().findViewByPosition(0);
+                        if (firstChild != null) {
+                            mGridView.setSelectedPosition(0);
+                            firstChild.requestFocus();
+                        }
+                    }
+                });
+            }
+        });
+        findViewById(R.id.navVod).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                FastClickCheckUtil.check(v);
+                int target = sortAdapter.getData().size() > 1 ? 1 : 0;
+                mViewPager.setCurrentItem(target, false);
+            }
+        });
+        findViewById(R.id.navLive).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                FastClickCheckUtil.check(v);
+                jumpActivity(LivePlayActivity.class);
+            }
+        });
+        findViewById(R.id.navSearch).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                FastClickCheckUtil.check(v);
+                jumpActivity(SearchActivity.class);
+            }
+        });
+        findViewById(R.id.navHistory).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                FastClickCheckUtil.check(v);
+                jumpActivity(HistoryActivity.class);
+            }
+        });
+        findViewById(R.id.navFavorite).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                FastClickCheckUtil.check(v);
+                jumpActivity(CollectActivity.class);
+            }
+        });
+        findViewById(R.id.navSetting).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                FastClickCheckUtil.check(v);
+                jumpActivity(SettingActivity.class);
             }
         });
         setLoadSir(this.contentLayout);
