@@ -61,7 +61,7 @@
             android:background="@drawable/shape_setting_group_nav"
             android:focusable="true"
             android:paddingLeft="@dimen/vs_10"
-            android:text="系统维护"
+            android:text="通用设置"
             android:textColor="@color/tv_text_primary"
             android:textSize="@dimen/ts_22" />
 
@@ -1092,7 +1092,7 @@
 
             <TextView
                 android:id="@+id/groupTitle4"
-                android:text="系统维护"
+                android:text="通用设置"
                 android:textColor="@color/tv_accent"
                 android:textSize="@dimen/ts_26"
                 android:focusable="false"
