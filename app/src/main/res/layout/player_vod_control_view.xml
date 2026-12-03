@@ -782,8 +782,8 @@
         android:src="@drawable/icon_unlock"
         android:visibility="invisible" />
 
-    <!-- 左侧中部弹幕快捷开关：开=青色实心“弹”，关=灰色“弹”+斜杠 -->
-    <FrameLayout
+    <!-- 左侧中部弹幕快捷开关：白色矢量，与右侧锁图标风格一致；开=带对勾，关=无对勾 -->
+    <ImageView
         android:id="@+id/danmu_side_toggle"
         android:layout_width="@dimen/vs_60"
         android:layout_height="@dimen/vs_60"
@@ -791,33 +791,13 @@
         android:layout_marginStart="@dimen/vs_10"
         android:layout_marginLeft="@dimen/vs_10"
         android:layout_marginBottom="@dimen/vs_120"
-        android:background="@drawable/shape_danmu_side_off"
         android:clickable="true"
         android:focusable="true"
         android:nextFocusDownId="@id/play_next"
         android:nextFocusRightId="@id/play_next"
-        android:visibility="invisible">
-
-        <TextView
-            android:id="@+id/danmu_side_label"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:includeFontPadding="false"
-            android:text="弹"
-            android:textColor="@color/color_FFFFFF"
-            android:textSize="@dimen/ts_24"
-            android:textStyle="bold" />
-
-        <View
-            android:id="@+id/danmu_side_off_mark"
-            android:layout_width="2dp"
-            android:layout_height="@dimen/vs_40"
-            android:layout_gravity="center"
-            android:background="@color/color_FFFFFF"
-            android:rotation="45"
-            android:visibility="visible" />
-    </FrameLayout>
+        android:padding="@dimen/vs_10"
+        android:src="@drawable/ic_danmu_off"
+        android:visibility="invisible" />
 
     <FrameLayout
         android:id="@+id/play_speed_3_container"
