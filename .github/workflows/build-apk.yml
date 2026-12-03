@@ -167,7 +167,7 @@ jobs:
 
           TAG="$RELEASE_TAG"
           if [ -z "$TAG" ]; then
-            TAG="v1.0.0-$(date +%Y%m%d)-${GITHUB_RUN_NUMBER}"
+            TAG="v1.0.1-$(date +%Y%m%d)-${GITHUB_RUN_NUMBER}"
           fi
 
           if gh release view "$TAG" >/dev/null 2>&1; then
@@ -176,7 +176,7 @@ jobs:
           else
             gh release create "$TAG" "$APK32" "$APK64" \
               --title "LuoqiTV $TAG" \
-              --notes "洛奇TV 32 位 / 64 位 APK，可分别下载，无需解压 zip。"
+              --notes "洛奇TV 32 位 / 64 位 APK，可分别下载"
           fi
 
           echo "### APK 独立下载（直接下载 .apk，无需解压）" >> "$GITHUB_STEP_SUMMARY"
