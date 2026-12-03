@@ -850,9 +850,13 @@ public class ModelSettingFragment extends BaseLazyFragment {
     }
 
     private void switchGroup(int selected, int[] navIds, int[] containerIds) {
+        int[] firstItemIds = {R.id.llApi, R.id.llPlay, R.id.danmuOpen, R.id.llParseWebVew};
         for (int i = 0; i < navIds.length; i++) {
             View nav = findViewById(navIds[i]);
-            if (nav != null) nav.setSelected(i == selected);
+            if (nav != null) {
+                nav.setSelected(i == selected);
+                nav.setNextFocusRightId(firstItemIds[i]);
+            }
             View container = findViewById(containerIds[i]);
             if (container != null) container.setVisibility(i == selected ? View.VISIBLE : View.GONE);
         }

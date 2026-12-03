@@ -902,16 +902,17 @@ public class VodController extends BaseController {
             @Override
             public void onClick(View view) {
                 FastClickCheckUtil.check(view);
-                listener.showDanmuSetting();
+                boolean opened = listener.toggleDanmu();
+                updateDanmuBtn();
+                hideBottom();
+                Toast.makeText(getContext(), opened ? "弹幕已开启" : "弹幕已关闭", Toast.LENGTH_SHORT).show();
             }
         });
         setOnTvLongClickListener(mDanmuSettingBtn, new OnLongClickListener() {
             @Override
             public boolean onLongClick(View view) {
                 FastClickCheckUtil.check(view);
-                boolean opened = listener.toggleDanmu();
-                hideBottom();
-                Toast.makeText(getContext(), opened ? "弹幕已开启" : "弹幕已临时关闭", Toast.LENGTH_SHORT).show();
+                listener.showDanmuSetting();
                 return true;
             }
         });
@@ -1234,7 +1235,10 @@ public class VodController extends BaseController {
 
     public void updateDanmuBtn() {
         if (mDanmuSettingBtn == null) return;
-        mDanmuSettingBtn.setVisibility(DanmuHelper.isOpen() ? VISIBLE : GONE);
+        boolean danmuOpen = DanmuHelper.isOpen();
+        mDanmuSettingBtn.setVisibility(VISIBLE);
+        mDanmuSettingBtn.setText(danmuOpen ? "弹幕开" : "弹幕关");
+        mDanmuSettingBtn.setContentDescription(danmuOpen ? "关闭弹幕" : "开启弹幕");
         updatePlayLabelVisibility();
     }
 

@@ -73,6 +73,7 @@ import com.github.tvbox.osc.ui.dialog.SearchSubtitleDialog;
 import com.github.tvbox.osc.ui.dialog.SelectDialog;
 import com.github.tvbox.osc.ui.dialog.SubtitleDialog;
 import com.github.tvbox.osc.util.AdBlocker;
+import com.github.tvbox.osc.util.DanmuHelper;
 import com.github.tvbox.osc.util.DefaultConfig;
 import com.github.tvbox.osc.util.FileUtils;
 import com.github.tvbox.osc.util.HawkConfig;
@@ -355,7 +356,11 @@ public class PlayFragment extends BaseLazyFragment {
 
             @Override
             public boolean toggleDanmu() {
-                return danmuLoadController != null && danmuLoadController.toggle();
+                boolean open = !DanmuHelper.isOpen();
+                DanmuHelper.setOpen(open);
+                EventBus.getDefault().post(new RefreshEvent(RefreshEvent.TYPE_SET_DANMU_SETTINGS, true));
+                if (mController != null) mController.updateDanmuBtn();
+                return open;
             }
 
             @Override

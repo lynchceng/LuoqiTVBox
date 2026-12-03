@@ -475,10 +475,11 @@
                 android:background="@drawable/button_dialog_main"
                 android:focusable="true"
                 android:padding="@dimen/vs_10"
-                android:text="弹幕"
+                android:singleLine="true"
+                android:text="弹幕开"
                 android:textColor="@android:color/white"
                 android:textSize="@dimen/ts_19"
-                android:visibility="gone" />
+                android:visibility="visible" />
 
             <TextView
                 android:id="@+id/danmu_search_ui"
