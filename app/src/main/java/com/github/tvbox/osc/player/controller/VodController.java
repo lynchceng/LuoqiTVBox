@@ -250,7 +250,8 @@ public class VodController extends BaseController {
     TextView mZimuBtn;
     TextView mAudioTrackBtn;
     TextView mVideoTrackBtn;
-    ImageView mDanmuSideBtn;
+    View mDanmuSideBtn;
+    View mDanmuSideOffMark;
     TextView mDanmuSearchUiBtn;
     public TextView mLandscapePortraitBtn;
     private View backBtn;//返回键
@@ -371,6 +372,7 @@ public class VodController extends BaseController {
         mAudioTrackBtn = findViewById(R.id.audio_track_select);
         mVideoTrackBtn = findViewById(R.id.video_track_select);
         mDanmuSideBtn = findViewById(R.id.danmu_side_toggle);
+        mDanmuSideOffMark = findViewById(R.id.danmu_side_off_mark);
         mDanmuSearchUiBtn = findViewById(R.id.danmu_search_ui);
         mLandscapePortraitBtn = findViewById(R.id.landscape_portrait);
         backBtn = findViewById(R.id.tv_back);
@@ -1249,9 +1251,12 @@ public class VodController extends BaseController {
     public void updateDanmuBtn() {
         boolean danmuOpen = DanmuHelper.isOpen();
         if (mDanmuSideBtn != null) {
-            mDanmuSideBtn.setImageResource(danmuOpen
-                    ? R.drawable.ic_danmu_on : R.drawable.ic_danmu_off);
+            mDanmuSideBtn.setBackgroundResource(danmuOpen
+                    ? R.drawable.shape_danmu_side_on : R.drawable.shape_danmu_side_off);
             mDanmuSideBtn.setContentDescription(danmuOpen ? "关闭弹幕" : "开启弹幕");
+            if (mDanmuSideOffMark != null) {
+                mDanmuSideOffMark.setVisibility(danmuOpen ? GONE : VISIBLE);
+            }
         }
     }
 
