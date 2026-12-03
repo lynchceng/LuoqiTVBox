@@ -11,7 +11,7 @@
     </item>
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/tv_toolbar_item" />
+            <solid android:color="@color/tv_panel_card" />
             <corners android:radius="@dimen/vs_8" />
         </shape>
     </item>

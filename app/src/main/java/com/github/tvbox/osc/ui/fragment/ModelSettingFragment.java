@@ -624,6 +624,7 @@ public class ModelSettingFragment extends BaseLazyFragment {
                 dialog.setAdapter(new SelectDialogAdapter.SelectDialogInterface<Integer>() {
                     @Override
                     public void click(Integer value, int pos) {
+                        dialog.dismiss();
                         Hawk.put(HawkConfig.HOME_REC, value);
                         tvHomeRec.setText(getHomeRecName(value));
                     }
@@ -659,6 +660,7 @@ public class ModelSettingFragment extends BaseLazyFragment {
                 dialog.setAdapter(new SelectDialogAdapter.SelectDialogInterface<Integer>() {
                     @Override
                     public void click(Integer value, int pos) {
+                        dialog.dismiss();
                         Hawk.put(HawkConfig.SEARCH_VIEW, value);
                         tvSearchView.setText(getSearchView(value));
                     }

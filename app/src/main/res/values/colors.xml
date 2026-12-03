@@ -65,5 +65,7 @@
     <!-- 主页工具条：半透明表面 + 弱描边，避免厚重色块 -->
     <color name="tv_toolbar_item">#592A2E3A</color>
     <color name="tv_toolbar_stroke">#26FFFFFF</color>
+    <!-- 设置页：半透明卡片，让壁纸可透出 -->
+    <color name="tv_panel_card">#802A2E3A</color>
 
 </resources>

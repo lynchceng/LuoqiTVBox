@@ -11,7 +11,6 @@
         android:layout_height="match_parent"
         android:orientation="vertical"
         android:layout_marginRight="@dimen/vs_14"
-        android:background="@drawable/shape_panel_round"
         android:padding="@dimen/vs_12">
 
         <TextView
@@ -77,13 +76,8 @@
 
         <View
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
-        <View
-            android:layout_width="match_parent"
             android:layout_height="@dimen/vs_1"
-            android:layout_marginTop="@dimen/vs_8"
+            android:layout_marginTop="@dimen/vs_10"
             android:layout_marginBottom="@dimen/vs_8"
             android:background="@color/tv_toolbar_stroke" />
 
@@ -117,7 +111,6 @@
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        android:background="@drawable/shape_panel_round"
         android:padding="@dimen/vs_8">
 
     <ScrollView
@@ -190,7 +183,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/vs_12"
-                android:background="@drawable/shape_setting_section"
                 android:orientation="vertical"
                 android:focusable="false"
                 android:focusableInTouchMode="false"
@@ -479,7 +471,7 @@
                         android:layout_height="match_parent"
                         android:layout_marginEnd="@dimen/vs_5"
                         android:layout_marginRight="@dimen/vs_5"
-                        android:layout_weight="1"
+                        android:layout_weight="2"
                         android:background="@drawable/shape_setting_row"
                         android:focusable="true"
                         android:gravity="center_vertical"
@@ -503,6 +495,8 @@
                             android:id="@+id/tvHomeRec"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:singleLine="true"
                             android:textColor="@color/tv_text_primary"
                             android:textSize="@dimen/ts_24" />
 
@@ -559,7 +553,14 @@
                             android:textSize="@dimen/ts_30" />
                     </LinearLayout>
                 </LinearLayout>
+            </LinearLayout>
 
+            <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/vs_60"
+                    android:layout_marginBottom="@dimen/vs_10"
+                    android:focusable="false"
+                    android:orientation="horizontal">
 
                 <LinearLayout
                     android:layout_width="@dimen/vs_0"
@@ -576,7 +577,7 @@
                         android:layout_height="match_parent"
                         android:layout_marginEnd="@dimen/vs_5"
                         android:layout_marginRight="@dimen/vs_5"
-                        android:layout_weight="1"
+                        android:layout_weight="2"
                         android:background="@drawable/shape_setting_row"
                         android:focusable="true"
                         android:gravity="center_vertical"
@@ -600,6 +601,8 @@
                             android:id="@+id/tvSearchView"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:singleLine="true"
                             android:textColor="@color/tv_text_primary"
                             android:textSize="@dimen/ts_24" />
 
@@ -665,7 +668,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/vs_12"
-                android:background="@drawable/shape_setting_section"
                 android:orientation="vertical"
                 android:focusable="false"
                 android:focusableInTouchMode="false"
@@ -841,7 +843,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/vs_12"
-                android:background="@drawable/shape_setting_section"
                 android:orientation="vertical"
                 android:focusable="false"
                 android:focusableInTouchMode="false"
@@ -1117,7 +1118,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/vs_12"
-                android:background="@drawable/shape_setting_section"
                 android:orientation="vertical"
                 android:focusable="false"
                 android:focusableInTouchMode="false"
