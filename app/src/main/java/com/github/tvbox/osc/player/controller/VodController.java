@@ -250,7 +250,6 @@ public class VodController extends BaseController {
     TextView mZimuBtn;
     TextView mAudioTrackBtn;
     TextView mVideoTrackBtn;
-    TextView mDanmuSettingBtn;
     View mDanmuSideBtn;
     View mDanmuSideOffMark;
     TextView mDanmuSearchUiBtn;
@@ -372,7 +371,6 @@ public class VodController extends BaseController {
         mZimuBtn = findViewById(R.id.zimu_select);
         mAudioTrackBtn = findViewById(R.id.audio_track_select);
         mVideoTrackBtn = findViewById(R.id.video_track_select);
-        mDanmuSettingBtn = findViewById(R.id.danmu_setting);
         mDanmuSideBtn = findViewById(R.id.danmu_side_toggle);
         mDanmuSideOffMark = findViewById(R.id.danmu_side_off_mark);
         mDanmuSearchUiBtn = findViewById(R.id.danmu_search_ui);
@@ -911,20 +909,6 @@ public class VodController extends BaseController {
                 hideBottom();
             }
         });
-        mDanmuSettingBtn.setOnClickListener(new OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                toggleDanmuFromControl(view);
-            }
-        });
-        setOnTvLongClickListener(mDanmuSettingBtn, new OnLongClickListener() {
-            @Override
-            public boolean onLongClick(View view) {
-                FastClickCheckUtil.check(view);
-                listener.showDanmuSetting();
-                return true;
-            }
-        });
         mDanmuSideBtn.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -1141,7 +1125,6 @@ public class VodController extends BaseController {
             mZimuBtn.setVisibility(GONE);
             mAudioTrackBtn.setVisibility(GONE);
             mVideoTrackBtn.setVisibility(GONE);
-            mDanmuSettingBtn.setVisibility(GONE);
             mDanmuSearchUiBtn.setVisibility(GONE);
             mScreenDisplay.setVisibility(GONE);
             return;
@@ -1266,11 +1249,7 @@ public class VodController extends BaseController {
     }
 
     public void updateDanmuBtn() {
-        if (mDanmuSettingBtn == null) return;
         boolean danmuOpen = DanmuHelper.isOpen();
-        mDanmuSettingBtn.setVisibility(VISIBLE);
-        mDanmuSettingBtn.setText(danmuOpen ? "弹幕开" : "弹幕关");
-        mDanmuSettingBtn.setContentDescription(danmuOpen ? "关闭弹幕" : "开启弹幕");
         if (mDanmuSideBtn != null) {
             mDanmuSideBtn.setBackgroundResource(danmuOpen
                     ? R.drawable.shape_danmu_side_on : R.drawable.shape_danmu_side_off);
@@ -1279,33 +1258,12 @@ public class VodController extends BaseController {
                 mDanmuSideOffMark.setVisibility(danmuOpen ? GONE : VISIBLE);
             }
         }
-        updatePlayLabelVisibility();
     }
 
     public void updateDanmuSearchUiBtn() {
         if (mDanmuSearchUiBtn == null) return;
         boolean hasDanmuSearchUi = ApiConfig.get().hasDanmuSearchUi();
         mDanmuSearchUiBtn.setVisibility(hasDanmuSearchUi ? VISIBLE : GONE);
-        updatePlayLabelVisibility();
-    }
-
-    private void updatePlayLabelVisibility() {
-        if (mPlayLabel == null || mPlayBtnGroup == null) return;
-        boolean isDanmuMenuVisible = false;
-        boolean isScreenDisplayNext = false;
-        for (int i = 0; i < mPlayBtnGroup.getChildCount(); i++) {
-            View child = mPlayBtnGroup.getChildAt(i);
-            if (child.getVisibility() != VISIBLE) continue;
-            if (child == mDanmuSettingBtn) {
-                isDanmuMenuVisible = true;
-                continue;
-            }
-            if (isDanmuMenuVisible) {
-                isScreenDisplayNext = child == mScreenDisplay;
-                break;
-            }
-        }
-        mPlayLabel.setVisibility(isDanmuMenuVisible && !isScreenDisplayNext ? GONE : VISIBLE);
     }
 
     public interface VodControlListener {
