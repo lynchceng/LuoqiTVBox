@@ -251,6 +251,7 @@
                 android:layout_marginRight="@dimen/vs_5"
                 android:background="@drawable/button_dialog_main"
                 android:focusable="true"
+                android:nextFocusUpId="@id/danmu_side_toggle"
                 android:padding="@dimen/vs_10"
                 android:text="下一集"
                 android:textColor="@android:color/white"
@@ -795,6 +796,43 @@
         android:paddingHorizontal="@dimen/vs_20"
         android:src="@drawable/icon_unlock"
         android:visibility="invisible" />
+
+    <!-- 左侧中部弹幕快捷开关：开=青色实心“弹”，关=灰色“弹”+斜杠 -->
+    <FrameLayout
+        android:id="@+id/danmu_side_toggle"
+        android:layout_width="@dimen/vs_60"
+        android:layout_height="@dimen/vs_60"
+        android:layout_gravity="left|center_vertical"
+        android:layout_marginStart="@dimen/vs_10"
+        android:layout_marginLeft="@dimen/vs_10"
+        android:layout_marginBottom="@dimen/vs_120"
+        android:background="@drawable/shape_danmu_side_off"
+        android:clickable="true"
+        android:focusable="true"
+        android:nextFocusDownId="@id/play_next"
+        android:nextFocusRightId="@id/play_next"
+        android:visibility="invisible">
+
+        <TextView
+            android:id="@+id/danmu_side_label"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:text="弹"
+            android:textColor="@color/color_FFFFFF"
+            android:textSize="@dimen/ts_24"
+            android:textStyle="bold" />
+
+        <View
+            android:id="@+id/danmu_side_off_mark"
+            android:layout_width="2dp"
+            android:layout_height="@dimen/vs_40"
+            android:layout_gravity="center"
+            android:background="@color/color_FFFFFF"
+            android:rotation="45"
+            android:visibility="visible" />
+    </FrameLayout>
 
     <FrameLayout
         android:id="@+id/play_speed_3_container"

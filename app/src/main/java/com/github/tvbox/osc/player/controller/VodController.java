@@ -127,6 +127,7 @@ public class VodController extends BaseController {
                         boolean isPortrait = getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
                         backBtn.setVisibility(ScreenUtils.isTv(context) || isPortrait ? INVISIBLE : VISIBLE);
                         showLockView();
+                        updateDanmuSideVisibility();
                         break;
                     }
                     case 1003: { // 隐藏底部菜单
@@ -150,6 +151,7 @@ public class VodController extends BaseController {
                         if (mLockView != null) {
                             mLockView.setVisibility(INVISIBLE);
                         }
+                        if (mDanmuSideBtn != null) mDanmuSideBtn.setVisibility(INVISIBLE);
                         break;
                     }
                     case 1004: { // 设置速度
@@ -249,6 +251,8 @@ public class VodController extends BaseController {
     TextView mAudioTrackBtn;
     TextView mVideoTrackBtn;
     TextView mDanmuSettingBtn;
+    View mDanmuSideBtn;
+    View mDanmuSideOffMark;
     TextView mDanmuSearchUiBtn;
     public TextView mLandscapePortraitBtn;
     private View backBtn;//返回键
@@ -308,12 +312,19 @@ public class VodController extends BaseController {
         }
     }
 
+    private void updateDanmuSideVisibility() {
+        if (mDanmuSideBtn == null) return;
+        boolean isPortrait = getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
+        mDanmuSideBtn.setVisibility(previewMode || isPortrait ? INVISIBLE : VISIBLE);
+    }
+
     public void setPreviewMode(boolean previewMode) {
         this.previewMode = previewMode;
         mHandler.removeCallbacks(lockRunnable);
         if (mLockView != null) {
             mLockView.setVisibility(INVISIBLE);
         }
+        updateDanmuSideVisibility();
     }
 
     @Override
@@ -362,6 +373,8 @@ public class VodController extends BaseController {
         mAudioTrackBtn = findViewById(R.id.audio_track_select);
         mVideoTrackBtn = findViewById(R.id.video_track_select);
         mDanmuSettingBtn = findViewById(R.id.danmu_setting);
+        mDanmuSideBtn = findViewById(R.id.danmu_side_toggle);
+        mDanmuSideOffMark = findViewById(R.id.danmu_side_off_mark);
         mDanmuSearchUiBtn = findViewById(R.id.danmu_search_ui);
         mLandscapePortraitBtn = findViewById(R.id.landscape_portrait);
         backBtn = findViewById(R.id.tv_back);
@@ -901,14 +914,24 @@ public class VodController extends BaseController {
         mDanmuSettingBtn.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View view) {
-                FastClickCheckUtil.check(view);
-                boolean opened = listener.toggleDanmu();
-                updateDanmuBtn();
-                hideBottom();
-                Toast.makeText(getContext(), opened ? "弹幕已开启" : "弹幕已关闭", Toast.LENGTH_SHORT).show();
+                toggleDanmuFromControl(view);
             }
         });
         setOnTvLongClickListener(mDanmuSettingBtn, new OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View view) {
+                FastClickCheckUtil.check(view);
+                listener.showDanmuSetting();
+                return true;
+            }
+        });
+        mDanmuSideBtn.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                toggleDanmuFromControl(view);
+            }
+        });
+        setOnTvLongClickListener(mDanmuSideBtn, new OnLongClickListener() {
             @Override
             public boolean onLongClick(View view) {
                 FastClickCheckUtil.check(view);
@@ -1086,6 +1109,7 @@ public class VodController extends BaseController {
             if (backBtn != null) backBtn.setVisibility(INVISIBLE);
             if (mLockView != null) mLockView.setVisibility(INVISIBLE);
         }
+        updateDanmuSideVisibility();
         updatePortraitMenu(isPortrait);
 
         if (mLandscapePortraitBtn == null) return;
@@ -1233,12 +1257,28 @@ public class VodController extends BaseController {
         updateDanmuBtn();
     }
 
+    private void toggleDanmuFromControl(View view) {
+        FastClickCheckUtil.check(view);
+        boolean opened = listener.toggleDanmu();
+        updateDanmuBtn();
+        hideBottom();
+        Toast.makeText(getContext(), opened ? "弹幕已开启" : "弹幕已关闭", Toast.LENGTH_SHORT).show();
+    }
+
     public void updateDanmuBtn() {
         if (mDanmuSettingBtn == null) return;
         boolean danmuOpen = DanmuHelper.isOpen();
         mDanmuSettingBtn.setVisibility(VISIBLE);
         mDanmuSettingBtn.setText(danmuOpen ? "弹幕开" : "弹幕关");
         mDanmuSettingBtn.setContentDescription(danmuOpen ? "关闭弹幕" : "开启弹幕");
+        if (mDanmuSideBtn != null) {
+            mDanmuSideBtn.setBackgroundResource(danmuOpen
+                    ? R.drawable.shape_danmu_side_on : R.drawable.shape_danmu_side_off);
+            mDanmuSideBtn.setContentDescription(danmuOpen ? "关闭弹幕" : "开启弹幕");
+            if (mDanmuSideOffMark != null) {
+                mDanmuSideOffMark.setVisibility(danmuOpen ? GONE : VISIBLE);
+            }
+        }
         updatePlayLabelVisibility();
     }
 
