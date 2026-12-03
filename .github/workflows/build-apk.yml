@@ -91,7 +91,7 @@ jobs:
           print("已替换为 Linux Python 路径" if s2 != s else "未找到原路径，可能已经改过")
           PY
 
-      - name: 6. 在云端自动配置签名与手机端 flavor（源码无需改动）
+      - name: 6. 在云端为 Release 自动配置签名（使用你自己的 jks）
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -122,99 +122,14 @@ jobs:
           print("已在云端注入 Release 签名配置")
           PY
 
-          # 手机端 flavor 也只在云端注入：源码仓库无需任何改动
-          python3 - <<'PY'
-          from pathlib import Path
-
-          p = Path("app/build.gradle")
-          s = p.read_text()
-          if "phone32 {" not in s:
-              flavors = [
-                  "        phone32 {",
-                  '            dimension "mode"',
-                  "            minSdkVersion 19",
-                  "            ndk { abiFilters 'armeabi-v7a' }",
-                  "            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'",
-                  "        }",
-                  "        phone64 {",
-                  '            dimension "mode"',
-                  "            minSdkVersion 21",
-                  "            ndk { abiFilters 'arm64-v8a' }",
-                  "            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'",
-                  "        }",
-                  "",
-              ]
-              # 必须插在 productFlavors 的结束大括号之前，否则会变成 android 扩展层级的方法调用
-              anchor = "\n    }\n\n    sourceSets {"
-              if s.count(anchor) != 1:
-                  raise SystemExit("productFlavors 结束锚点异常，无法注入手机 flavor")
-              s = s.replace(
-                  anchor,
-                  "\n" + "\n".join(flavors) + "    }\n\n    sourceSets {",
-                  1,
-              )
-              srcsets = [
-                  "        phone32 {",
-                  "            java.srcDirs += 'src/normal/java'",
-                  "            manifest.srcFile 'src/phone/AndroidManifest.xml'",
-                  "        }",
-                  "        phone64 {",
-                  "            java.srcDirs += 'src/normal/java'",
-                  "            manifest.srcFile 'src/phone/AndroidManifest.xml'",
-                  "        }",
-                  "",
-              ]
-              # 同理插在 sourceSets 的结束大括号之前
-              anchor = "\n    }\n\n    buildTypes {"
-              if s.count(anchor) != 1:
-                  raise SystemExit("sourceSets 结束锚点异常，无法注入手机 sourceSet")
-              s = s.replace(
-                  anchor,
-                  "\n" + "\n".join(srcsets) + "    }\n\n    buildTypes {",
-                  1,
-              )
-              p.write_text(s)
-              print("已在云端注入 phone32 / phone64 flavor")
-          else:
-              print("phone flavor 已存在，跳过注入")
-
-          # 手机包 Manifest overlay：去 TV 启动器入口、允许竖屏、要求触摸屏
-          manifest_lines = [
-              '<?xml version="1.0" encoding="utf-8"?>',
-              '<manifest xmlns:android="http://schemas.android.com/apk/res/android"',
-              '    xmlns:tools="http://schemas.android.com/tools">',
-              '    <uses-feature android:name="android.hardware.touchscreen"',
-              '        android:required="true" tools:replace="android:required" />',
-              '    <application>',
-              '        <activity android:name=".ui.activity.HomeActivity"',
-              '            android:exported="true"',
-              '            android:screenOrientation="fullSensor"',
-              '            tools:node="replace">',
-              '            <intent-filter>',
-              '                <action android:name="android.intent.action.MAIN" />',
-              '                <category android:name="android.intent.category.LAUNCHER" />',
-              '            </intent-filter>',
-              '        </activity>',
-              '    </application>',
-              '</manifest>',
-              "",
-          ]
-          m = Path("app/src/phone")
-          m.mkdir(parents=True, exist_ok=True)
-          (m / "AndroidManifest.xml").write_text("\n".join(manifest_lines))
-          print("已生成 app/src/phone/AndroidManifest.xml")
-          PY
-
       - name: 7. 配置 Gradle 缓存
         uses: gradle/actions/setup-gradle@v4
 
-      - name: 8. 执行 Gradle 打包（Release：TV 32/64 + 手机 32/64 共四个包）
+      - name: 8. 执行 Gradle 打包（Release：java32 + java64 两个包）
         run: |
           chmod +x gradlew
-          # 一次构建 TV 与手机各 32/64 位 Release 包，均使用你的 jks 签名
-          ./gradlew assembleJava32Release assembleJava64Release \
-                   assemblePhone32Release assemblePhone64Release \
-                   --stacktrace --no-daemon
+          # 一次构建 32 位和 64 位两个 Release 包，均使用你的 jks 签名
+          ./gradlew assembleJava32Release assembleJava64Release --stacktrace --no-daemon
 
       - name: 9. 输出构建摘要
         if: always()
@@ -245,33 +160,27 @@ jobs:
           set -e
           APK32=$(find app/build/outputs/apk/java32/release -name "*.apk" -print -quit)
           APK64=$(find app/build/outputs/apk/java64/release -name "*.apk" -print -quit)
-          PHONE32=$(find app/build/outputs/apk/phone32/release -name "*.apk" -print -quit)
-          PHONE64=$(find app/build/outputs/apk/phone64/release -name "*.apk" -print -quit)
-          if [ -z "$APK32" ] || [ -z "$APK64" ] || [ -z "$PHONE32" ] || [ -z "$PHONE64" ]; then
-            echo "::error::未找到 TV/手机的 32/64 位 APK，无法发布 Release"
+          if [ -z "$APK32" ] || [ -z "$APK64" ]; then
+            echo "::error::未找到 32/64 位 APK，无法发布 Release"
             exit 1
           fi
 
           TAG="$RELEASE_TAG"
           if [ -z "$TAG" ]; then
-            TAG="v1.0.0-$(date +%Y%m%d)-${GITHUB_RUN_NUMBER}"
+            TAG="v1.0.1-$(date +%Y%m%d)-${GITHUB_RUN_NUMBER}"
           fi
 
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG 已存在，更新其中的 APK 资产"
-            gh release upload "$TAG" "$APK32" "$APK64" "$PHONE32" "$PHONE64" --clobber
+            gh release upload "$TAG" "$APK32" "$APK64" --clobber
           else
-            gh release create "$TAG" "$APK32" "$APK64" "$PHONE32" "$PHONE64" \
+            gh release create "$TAG" "$APK32" "$APK64" \
               --title "LuoqiTV $TAG" \
-              --notes "洛奇TV TV 版 / 手机版各 32 位、64 位 APK，可分别下载，无需解压 zip。"
+              --notes "洛奇TV 32 位 / 64 位 APK，可分别下载"
           fi
 
           echo "### APK 独立下载（直接下载 .apk，无需解压）" >> "$GITHUB_STEP_SUMMARY"
-          echo "**TV 版**" >> "$GITHUB_STEP_SUMMARY"
           echo "- [32 位 · $(basename "$APK32")](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/$(basename "$APK32"))" >> "$GITHUB_STEP_SUMMARY"
           echo "- [64 位 · $(basename "$APK64")](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/$(basename "$APK64"))" >> "$GITHUB_STEP_SUMMARY"
-          echo "**手机版**" >> "$GITHUB_STEP_SUMMARY"
-          echo "- [32 位 · $(basename "$PHONE32")](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/$(basename "$PHONE32"))" >> "$GITHUB_STEP_SUMMARY"
-          echo "- [64 位 · $(basename "$PHONE64")](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/$(basename "$PHONE64"))" >> "$GITHUB_STEP_SUMMARY"
           echo "- [Release 页面](https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG})" >> "$GITHUB_STEP_SUMMARY"
           echo "已发布 Release: $TAG"
