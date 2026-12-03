@@ -62,5 +62,8 @@
     <color name="tv_accent">#2A7FE0</color>
     <color name="tv_focus_ring">#FFFFFF</color>
     <color name="tv_scrim">#D9000000</color>
+    <!-- 主页工具条：半透明表面 + 弱描边，避免厚重色块 -->
+    <color name="tv_toolbar_item">#592A2E3A</color>
+    <color name="tv_toolbar_stroke">#26FFFFFF</color>
 
 </resources>

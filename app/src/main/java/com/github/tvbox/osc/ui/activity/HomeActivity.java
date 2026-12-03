@@ -54,10 +54,8 @@ import com.github.tvbox.osc.ui.tv.widget.ViewObj;
 import com.github.tvbox.osc.util.AppManager;
 import com.github.tvbox.osc.util.DefaultConfig;
 import com.github.tvbox.osc.util.FastClickCheckUtil;
-import com.github.tvbox.osc.util.FileUtils;
 import com.github.tvbox.osc.util.HawkConfig;
 import com.github.tvbox.osc.util.LOG;
-import com.github.tvbox.osc.util.MD5;
 import com.github.tvbox.osc.viewmodel.SourceViewModel;
 import com.orhanobut.hawk.Hawk;
 import com.owen.tvrecyclerview.widget.TvRecyclerView;
@@ -69,7 +67,6 @@ import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.File;
 import java.lang.reflect.Field;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -241,6 +238,11 @@ public class HomeActivity extends BaseActivity {
                     }
                     HomeActivity.this.sortFocusView = view;
                     HomeActivity.this.sortFocused = position;
+                    // 选中“主页”外的分类时立即隐藏工具条；回到“主页”时由 mDataRunnable 恢复
+                    if (position != 0 && topNavBar != null && topNavBar.getVisibility() == View.VISIBLE) {
+                        if (topNavBar.hasFocus()) topNavBar.clearFocus();
+                        topNavBar.setVisibility(View.GONE);
+                    }
                     mHandler.removeCallbacks(mDataRunnable);
                     mHandler.postDelayed(mDataRunnable, 200);
                 }
@@ -282,36 +284,7 @@ public class HomeActivity extends BaseActivity {
                 return !((GridFragment) baseLazyFragment).isLoad();
             }
         });
-        tvName.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                FastClickCheckUtil.check(v);
-                if(dataInitOk && jarInitOk){
-                    String jar=ApiConfig.get().getHomeSourceBean().getJar();
-                    String jarUrl=!jar.isEmpty()?jar:ApiConfig.get().getSpider();
-                    String jarSource = jarUrl.split(";md5;")[0];
-                    File cspCacheDir = new File(FileUtils.getFilePath() + "/csp/" + MD5.string2MD5(jarSource) + ".jar");
-                    File jarCacheDir = new File(FileUtils.getCachePath() + "/jar/" + MD5.string2MD5(jarSource) + ".jar");
-                    File jarFullCacheDir = new File(FileUtils.getCachePath() + "/jar/" + MD5.string2MD5(jarUrl) + ".jar");
-                    Toast.makeText(mContext, "缓存已清除", Toast.LENGTH_LONG).show();
-                    new Thread(() -> {
-                        try {
-                            FileUtils.deleteFile(cspCacheDir);
-                            FileUtils.deleteFile(jarCacheDir);
-                            FileUtils.deleteFile(jarFullCacheDir);
-                            FileUtils.clearSpiderCacheFiles();
-                            ApiConfig.get().clearSpiderCache();
-                            refreshHome();
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        }
-                    }).start();
-
-                }else {
-                    jumpActivity(SettingActivity.class);
-                }
-            }
-        });
+        // 站点名称仅作展示：移除点击清缓存逻辑，避免误触；保留长按进入设置
         tvName.setOnLongClickListener(new View.OnLongClickListener() {
             @Override
             public boolean onLongClick(View v) {
@@ -319,31 +292,9 @@ public class HomeActivity extends BaseActivity {
                 return true;
             }
         });
-        // 顶层导航条
+        // 顶层工具条：仅主页显示；回主页请用分类条首项“主页”
         this.topNavBar = findViewById(R.id.topNavBar);
-        findViewById(R.id.navHome).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                FastClickCheckUtil.check(v);
-                // 首页：回到第 0 页（主页），分类条常显，焦点落到分类条
-                currentSelected = 0;
-                sortFocused = 0;
-                changeTop(false);
-                mViewPager.setCurrentItem(0, false);
-                updateCategoryBar();
-                mGridView.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (mGridView.getVisibility() != View.VISIBLE) return;
-                        View firstChild = mGridView.getLayoutManager() == null ? null : mGridView.getLayoutManager().findViewByPosition(0);
-                        if (firstChild != null) {
-                            mGridView.setSelectedPosition(0);
-                            firstChild.requestFocus();
-                        }
-                    }
-                });
-            }
-        });
+        updateTopNavBar();
         findViewById(R.id.navSource).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -394,6 +345,8 @@ public class HomeActivity extends BaseActivity {
     /** 恢复默认 TVBox 行为：分类条常显（由线路接口生成），顶栏下移焦点到分类条。 */
     private void updateCategoryBar() {
         if (mGridView == null || topNavBar == null) return;
+        // 任何页面数据变化后都以当前页为准同步工具条显示
+        updateTopNavBar();
         boolean show = sortAdapter != null && sortAdapter.getData().size() > 1;
         mGridView.setVisibility(show ? View.VISIBLE : View.GONE);
         for (int i = 0; i < topNavBar.getChildCount(); i++) {
@@ -402,7 +355,7 @@ public class HomeActivity extends BaseActivity {
         }
     }
 
-    /** 首页顶部导航"切源"：弹出网格站点选择，切换后刷新首页。 */
+    /** 首页工具条"站点"：弹出网格站点选择，切换后刷新首页。 */
     private void showSourceSwitchDialog() {
         List<SourceBean> sites = ApiConfig.get().getSwitchSourceBeanList();
         if (sites.isEmpty()) {
@@ -410,7 +363,7 @@ public class HomeActivity extends BaseActivity {
             return;
         }
         SelectDialog<SourceBean> dialog = new SelectDialog<>(this);
-        dialog.setTip("请选择数据源");
+        dialog.setTip("请选择站点");
         int select = sites.indexOf(ApiConfig.get().getHomeSourceBean());
         if (select < 0) select = 0;
         dialog.setAdapter(new SelectDialogAdapter.SelectDialogInterface<SourceBean>() {
@@ -812,6 +765,7 @@ public class HomeActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        updateTopNavBar();
         refreshTopInfoTextSize();
         mHandler.removeCallbacks(refreshTopInfoTextSizeRunnable);
         mHandler.postDelayed(refreshTopInfoTextSizeRunnable, 350);
@@ -833,8 +787,8 @@ public class HomeActivity extends BaseActivity {
         if (tvName == null || tvDate == null) {
             return;
         }
-        tvName.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.ts_30));
-        tvDate.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.ts_26));
+        tvName.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.ts_26));
+        tvDate.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.ts_22));
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -908,7 +862,25 @@ public class HomeActivity extends BaseActivity {
 
     byte topHide = 0;
 
+    /**
+     * 工具条仅在主页（第 0 页）显示；进入任何分类页或其他页面/路由时自动隐藏。
+     * 返回主页后恢复显示，不影响原有点击与焦点逻辑。
+     */
+    private void updateTopNavBar() {
+        if (topNavBar == null) return;
+        boolean onHome = (currentSelected == 0);
+        int target = onHome ? View.VISIBLE : View.GONE;
+        if (topNavBar.getVisibility() != target) {
+            if (!onHome && topNavBar.hasFocus()) {
+                topNavBar.clearFocus();
+            }
+            topNavBar.setVisibility(target);
+        }
+    }
+
     private void changeTop(boolean hide) {
+        // 工具条跟随页面状态：主页显示，分类页/其他页面隐藏
+        updateTopNavBar();
         ViewObj viewObj = new ViewObj(topLayout, (ViewGroup.MarginLayoutParams) topLayout.getLayoutParams());
         AnimatorSet animatorSet = new AnimatorSet();
         animatorSet.addListener(new Animator.AnimatorListener() {
@@ -994,7 +966,7 @@ public class HomeActivity extends BaseActivity {
             ConstraintLayout cl_root = mSiteSwitchDialog.findViewById(R.id.cl_root);
             ViewGroup.LayoutParams clp = cl_root.getLayoutParams();
             clp.width = AutoSizeUtils.mm2px(mSiteSwitchDialog.getContext(), 380 + 200 * spanCount);
-            mSiteSwitchDialog.setTip("请选择首页数据源");
+            mSiteSwitchDialog.setTip("请选择站点");
         }
         mSiteSwitchDialog.setAdapter(new SelectDialogAdapter.SelectDialogInterface<SourceBean>() {
             @Override
