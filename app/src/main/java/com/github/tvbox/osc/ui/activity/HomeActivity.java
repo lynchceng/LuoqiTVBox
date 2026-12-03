@@ -15,8 +15,6 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.AccelerateInterpolator;
-import android.view.animation.AlphaAnimation;
-import android.view.animation.Animation;
 import android.view.animation.BounceInterpolator;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -96,7 +94,6 @@ public class HomeActivity extends BaseActivity {
     private int sortFocused = 0;
     public View sortFocusView = null;
     private String loadingSourceKey;
-    private String previousHomeName;
     private SourceBean previousHomeSource;
     private boolean homeSortLoading = false;
     private boolean refreshHomeRec = false;
@@ -108,7 +105,7 @@ public class HomeActivity extends BaseActivity {
         @Override
         public void run() {
             Date date = new Date();
-            SimpleDateFormat timeFormat = new SimpleDateFormat("yyyy/MM/dd  E  HH:mm", Locale.CHINA);
+            SimpleDateFormat timeFormat = new SimpleDateFormat("E  HH:mm", Locale.CHINA);
             tvDate.setText(timeFormat.format(date));
             mHandler.postDelayed(this, 1000);
         }
@@ -284,7 +281,7 @@ public class HomeActivity extends BaseActivity {
                 return !((GridFragment) baseLazyFragment).isLoad();
             }
         });
-        // 站点名称仅作展示：移除点击清缓存逻辑，避免误触；保留长按进入设置
+        // 应用名仅作展示：不显示站点名，不点击清缓存；保留长按进入设置
         tvName.setOnLongClickListener(new View.OnLongClickListener() {
             @Override
             public boolean onLongClick(View v) {
@@ -413,7 +410,6 @@ public class HomeActivity extends BaseActivity {
                 if (absXml != null && absXml.sourceKey != null && loadingSourceKey != null && !loadingSourceKey.equals(absXml.sourceKey)) {
                     return;
                 }
-                SourceBean home = ApiConfig.get().getHomeSourceBean();
                 showSuccess();
                 clearHomePages();
                 List<MovieSort.SortData> newSortData;
@@ -444,11 +440,8 @@ public class HomeActivity extends BaseActivity {
                     });
                 }
                 updateHomeRec(absXml);
-                if (home != null && home.getName() != null && !home.getName().isEmpty()) tvName.setText(home.getName());
-                tvName.clearAnimation();
                 homeSortLoading = false;
                 loadingSourceKey = null;
-                previousHomeName = null;
                 previousHomeSource = null;
             }
         });
@@ -471,7 +464,6 @@ public class HomeActivity extends BaseActivity {
             }
             return;
         }
-        tvNameAnimation();
         showLoading();
         if (dataInitOk && !jarInitOk) {
             if (!ApiConfig.get().getSpider().isEmpty()) {
@@ -608,11 +600,6 @@ public class HomeActivity extends BaseActivity {
     private void loadHomeSort(boolean keepCurrentContent) {
         SourceBean home = ApiConfig.get().getHomeSourceBean();
         homeSortLoading = keepCurrentContent;
-        if (keepCurrentContent && home != null && home.getName() != null && !home.getName().isEmpty()) {
-            previousHomeName = tvName.getText() == null ? null : tvName.getText().toString();
-            tvName.setText(home.getName());
-        }
-        tvNameAnimation();
         if (home == null) {
             loadingSourceKey = null;
             if (!keepCurrentContent) showLoading();
@@ -787,8 +774,8 @@ public class HomeActivity extends BaseActivity {
         if (tvName == null || tvDate == null) {
             return;
         }
-        tvName.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.ts_26));
-        tvDate.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.ts_22));
+        tvName.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.ts_20));
+        tvDate.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.ts_18));
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -1083,31 +1070,14 @@ public class HomeActivity extends BaseActivity {
         sortAdapter.setNewData(DefaultConfig.adjustSort(ApiConfig.get().getHomeSourceBean().getKey(), new ArrayList<>(), true));
         initViewPager(null);
         updateCategoryBar();
-        tvName.clearAnimation();
     }
 
     private void cancelHomeSortLoading() {
         homeSortLoading = false;
         loadingSourceKey = null;
-        tvName.clearAnimation();
         if (previousHomeSource != null) {
             ApiConfig.get().setSourceBean(previousHomeSource);
         }
-        if (previousHomeName != null && !previousHomeName.isEmpty()) {
-            tvName.setText(previousHomeName);
-        }
         previousHomeSource = null;
-        previousHomeName = null;
-    }
-
-    private void tvNameAnimation()
-    {
-        tvName.clearAnimation();
-        AlphaAnimation blinkAnimation = new AlphaAnimation(0.0f, 1.0f);
-        blinkAnimation.setDuration(500);
-        blinkAnimation.setStartOffset(20);
-        blinkAnimation.setRepeatMode(Animation.REVERSE);
-        blinkAnimation.setRepeatCount(Animation.INFINITE);
-        tvName.startAnimation(blinkAnimation);
     }
 }

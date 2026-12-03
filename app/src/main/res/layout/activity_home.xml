@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- 顶部品牌栏：App Logo + 站点名称（左），日期（右） -->
+    <!-- 顶栏：左侧工具胶囊，右侧 时间+星期+Logo+应用名 -->
     <LinearLayout
         android:id="@+id/topLayout"
         android:layout_width="match_parent"
@@ -13,53 +13,253 @@
         android:layout_marginTop="@dimen/vs_10"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingLeft="@dimen/vs_50"
-        android:paddingRight="@dimen/vs_50"
-        android:paddingTop="@dimen/vs_10"
+        android:paddingLeft="@dimen/vs_40"
+        android:paddingRight="@dimen/vs_40"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <ImageView
-            android:id="@+id/ivLogo"
-            android:layout_width="@dimen/vs_35"
-            android:layout_height="@dimen/vs_35"
-            android:layout_marginRight="@dimen/vs_10"
-            android:contentDescription="@string/app_name"
-            android:focusable="false"
-            android:focusableInTouchMode="false"
-            android:scaleType="fitCenter"
-            android:src="@drawable/app_icon" />
-
-        <TextView
-            android:id="@+id/tvName"
+        <!-- 左侧工具组：仅主页可见，小尺寸胶囊 -->
+        <LinearLayout
+            android:id="@+id/topNavBar"
             android:layout_width="@dimen/vs_0"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:ellipsize="end"
-            android:focusable="false"
-            android:focusableInTouchMode="false"
-            android:gravity="left|center_vertical"
-            android:maxLines="1"
-            android:text="@string/app_name"
-            android:textAlignment="gravity"
-            android:textColor="@color/tv_text_primary"
-            android:textSize="@dimen/ts_26"
-            android:textStyle="bold" />
+            android:gravity="center_vertical|left"
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/tvDate"
+            <LinearLayout
+                android:id="@+id/navSource"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/vs_30"
+                android:layout_marginRight="@dimen/vs_4"
+                android:background="@drawable/shape_toolbar_item"
+                android:clickable="true"
+                android:descendantFocusability="blocksDescendants"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:nextFocusDown="@id/mGridView"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/vs_8"
+                android:paddingRight="@dimen/vs_8">
+
+                <ImageView
+                    android:layout_width="@dimen/vs_18"
+                    android:layout_height="@dimen/vs_18"
+                    android:layout_marginRight="@dimen/vs_3"
+                    android:focusable="false"
+                    android:src="@drawable/ic_nav_site" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:focusable="false"
+                    android:text="站点"
+                    android:textColor="@color/tv_text_primary"
+                    android:textSize="@dimen/ts_16" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/navLive"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/vs_30"
+                android:layout_marginRight="@dimen/vs_4"
+                android:background="@drawable/shape_toolbar_item"
+                android:clickable="true"
+                android:descendantFocusability="blocksDescendants"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:nextFocusDown="@id/mGridView"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/vs_8"
+                android:paddingRight="@dimen/vs_8">
+
+                <ImageView
+                    android:layout_width="@dimen/vs_18"
+                    android:layout_height="@dimen/vs_18"
+                    android:layout_marginRight="@dimen/vs_3"
+                    android:focusable="false"
+                    android:src="@drawable/icon_live" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:focusable="false"
+                    android:text="直播"
+                    android:textColor="@color/tv_text_primary"
+                    android:textSize="@dimen/ts_16" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/navSearch"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/vs_30"
+                android:layout_marginRight="@dimen/vs_4"
+                android:background="@drawable/shape_toolbar_item"
+                android:clickable="true"
+                android:descendantFocusability="blocksDescendants"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:nextFocusDown="@id/mGridView"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/vs_8"
+                android:paddingRight="@dimen/vs_8">
+
+                <ImageView
+                    android:layout_width="@dimen/vs_18"
+                    android:layout_height="@dimen/vs_18"
+                    android:layout_marginRight="@dimen/vs_3"
+                    android:focusable="false"
+                    android:src="@drawable/icon_search" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:focusable="false"
+                    android:text="搜索"
+                    android:textColor="@color/tv_text_primary"
+                    android:textSize="@dimen/ts_16" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/navHistory"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/vs_30"
+                android:layout_marginRight="@dimen/vs_4"
+                android:background="@drawable/shape_toolbar_item"
+                android:clickable="true"
+                android:descendantFocusability="blocksDescendants"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:nextFocusDown="@id/mGridView"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/vs_8"
+                android:paddingRight="@dimen/vs_8">
+
+                <ImageView
+                    android:layout_width="@dimen/vs_18"
+                    android:layout_height="@dimen/vs_18"
+                    android:layout_marginRight="@dimen/vs_3"
+                    android:focusable="false"
+                    android:src="@drawable/icon_history" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:focusable="false"
+                    android:text="历史"
+                    android:textColor="@color/tv_text_primary"
+                    android:textSize="@dimen/ts_16" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/navFavorite"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/vs_30"
+                android:layout_marginRight="@dimen/vs_4"
+                android:background="@drawable/shape_toolbar_item"
+                android:clickable="true"
+                android:descendantFocusability="blocksDescendants"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:nextFocusDown="@id/mGridView"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/vs_8"
+                android:paddingRight="@dimen/vs_8">
+
+                <ImageView
+                    android:layout_width="@dimen/vs_18"
+                    android:layout_height="@dimen/vs_18"
+                    android:layout_marginRight="@dimen/vs_3"
+                    android:focusable="false"
+                    android:src="@drawable/icon_collect" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:focusable="false"
+                    android:text="收藏"
+                    android:textColor="@color/tv_text_primary"
+                    android:textSize="@dimen/ts_16" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/navSetting"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/vs_30"
+                android:background="@drawable/shape_toolbar_item"
+                android:clickable="true"
+                android:descendantFocusability="blocksDescendants"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:nextFocusDown="@id/mGridView"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/vs_8"
+                android:paddingRight="@dimen/vs_8">
+
+                <ImageView
+                    android:layout_width="@dimen/vs_18"
+                    android:layout_height="@dimen/vs_18"
+                    android:layout_marginRight="@dimen/vs_3"
+                    android:focusable="false"
+                    android:src="@drawable/icon_setting" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:focusable="false"
+                    android:text="设置"
+                    android:textColor="@color/tv_text_primary"
+                    android:textSize="@dimen/ts_16" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 右侧品牌组：时间+星期 / Logo / 应用名 -->
+        <LinearLayout
+            android:id="@+id/brandGroup"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:focusable="false"
-            android:focusableInTouchMode="false"
-            android:gravity="right|center_vertical"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:textAlignment="gravity"
-            android:textColor="@color/tv_text_secondary"
-            android:textSize="@dimen/ts_22"
-            tools:text="2026/06/16  周二  15:01" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvDate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="@dimen/vs_14"
+                android:focusable="false"
+                android:focusableInTouchMode="false"
+                android:gravity="right|center_vertical"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textAlignment="gravity"
+                android:textColor="@color/tv_text_secondary"
+                android:textSize="@dimen/ts_18"
+                tools:text="周四  11:00" />
+
+            <ImageView
+                android:id="@+id/ivLogo"
+                android:layout_width="@dimen/vs_28"
+                android:layout_height="@dimen/vs_28"
+                android:layout_marginRight="@dimen/vs_6"
+                android:contentDescription="@string/app_name"
+                android:focusable="false"
+                android:focusableInTouchMode="false"
+                android:scaleType="fitCenter"
+                android:src="@drawable/app_icon" />
+
+            <TextView
+                android:id="@+id/tvName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:focusable="false"
+                android:focusableInTouchMode="false"
+                android:maxLines="1"
+                android:text="@string/app_name"
+                android:textColor="@color/tv_text_primary"
+                android:textSize="@dimen/ts_20"
+                android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout
@@ -74,201 +274,11 @@
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/topLayout">
 
-        <!-- 主页工具条：仅主页可见；无首页项，回主页用分类条中的“主页” -->
-        <LinearLayout
-            android:id="@+id/topNavBar"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/vs_50"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingLeft="@dimen/vs_40"
-            android:paddingRight="@dimen/vs_40">
-
-            <LinearLayout
-                android:id="@+id/navSource"
-                android:layout_width="@dimen/vs_0"
-                android:layout_height="match_parent"
-                android:layout_marginRight="@dimen/vs_8"
-                android:layout_weight="1"
-                android:background="@drawable/shape_toolbar_item"
-                android:clickable="true"
-                android:descendantFocusability="blocksDescendants"
-                android:focusable="true"
-                android:gravity="center"
-                android:nextFocusDown="@id/mGridView"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="@dimen/vs_24"
-                    android:layout_height="@dimen/vs_24"
-                    android:layout_marginRight="@dimen/vs_6"
-                    android:focusable="false"
-                    android:src="@drawable/ic_nav_site" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:focusable="false"
-                    android:text="站点"
-                    android:textColor="@color/tv_text_primary"
-                    android:textSize="@dimen/ts_22" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/navLive"
-                android:layout_width="@dimen/vs_0"
-                android:layout_height="match_parent"
-                android:layout_marginRight="@dimen/vs_8"
-                android:layout_weight="1"
-                android:background="@drawable/shape_toolbar_item"
-                android:clickable="true"
-                android:descendantFocusability="blocksDescendants"
-                android:focusable="true"
-                android:gravity="center"
-                android:nextFocusDown="@id/mGridView"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="@dimen/vs_24"
-                    android:layout_height="@dimen/vs_24"
-                    android:layout_marginRight="@dimen/vs_6"
-                    android:focusable="false"
-                    android:src="@drawable/icon_live" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:focusable="false"
-                    android:text="直播"
-                    android:textColor="@color/tv_text_primary"
-                    android:textSize="@dimen/ts_22" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/navSearch"
-                android:layout_width="@dimen/vs_0"
-                android:layout_height="match_parent"
-                android:layout_marginRight="@dimen/vs_8"
-                android:layout_weight="1"
-                android:background="@drawable/shape_toolbar_item"
-                android:clickable="true"
-                android:descendantFocusability="blocksDescendants"
-                android:focusable="true"
-                android:gravity="center"
-                android:nextFocusDown="@id/mGridView"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="@dimen/vs_24"
-                    android:layout_height="@dimen/vs_24"
-                    android:layout_marginRight="@dimen/vs_6"
-                    android:focusable="false"
-                    android:src="@drawable/icon_search" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:focusable="false"
-                    android:text="搜索"
-                    android:textColor="@color/tv_text_primary"
-                    android:textSize="@dimen/ts_22" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/navHistory"
-                android:layout_width="@dimen/vs_0"
-                android:layout_height="match_parent"
-                android:layout_marginRight="@dimen/vs_8"
-                android:layout_weight="1"
-                android:background="@drawable/shape_toolbar_item"
-                android:clickable="true"
-                android:descendantFocusability="blocksDescendants"
-                android:focusable="true"
-                android:gravity="center"
-                android:nextFocusDown="@id/mGridView"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="@dimen/vs_24"
-                    android:layout_height="@dimen/vs_24"
-                    android:layout_marginRight="@dimen/vs_6"
-                    android:focusable="false"
-                    android:src="@drawable/icon_history" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:focusable="false"
-                    android:text="历史"
-                    android:textColor="@color/tv_text_primary"
-                    android:textSize="@dimen/ts_22" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/navFavorite"
-                android:layout_width="@dimen/vs_0"
-                android:layout_height="match_parent"
-                android:layout_marginRight="@dimen/vs_8"
-                android:layout_weight="1"
-                android:background="@drawable/shape_toolbar_item"
-                android:clickable="true"
-                android:descendantFocusability="blocksDescendants"
-                android:focusable="true"
-                android:gravity="center"
-                android:nextFocusDown="@id/mGridView"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="@dimen/vs_24"
-                    android:layout_height="@dimen/vs_24"
-                    android:layout_marginRight="@dimen/vs_6"
-                    android:focusable="false"
-                    android:src="@drawable/icon_collect" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:focusable="false"
-                    android:text="收藏"
-                    android:textColor="@color/tv_text_primary"
-                    android:textSize="@dimen/ts_22" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/navSetting"
-                android:layout_width="@dimen/vs_0"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@drawable/shape_toolbar_item"
-                android:clickable="true"
-                android:descendantFocusability="blocksDescendants"
-                android:focusable="true"
-                android:gravity="center"
-                android:nextFocusDown="@id/mGridView"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="@dimen/vs_24"
-                    android:layout_height="@dimen/vs_24"
-                    android:layout_marginRight="@dimen/vs_6"
-                    android:focusable="false"
-                    android:src="@drawable/icon_setting" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:focusable="false"
-                    android:text="设置"
-                    android:textColor="@color/tv_text_primary"
-                    android:textSize="@dimen/ts_22" />
-            </LinearLayout>
-        </LinearLayout>
-
         <com.owen.tvrecyclerview.widget.TvRecyclerView
             android:id="@+id/mGridView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/vs_10"
+            android:layout_marginTop="@dimen/vs_14"
             android:layout_marginBottom="@dimen/vs_10"
             android:paddingLeft="@dimen/vs_50"
             android:paddingRight="@dimen/vs_50"
