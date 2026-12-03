@@ -144,9 +144,13 @@ jobs:
                   "        }",
                   "",
               ]
+              # 必须插在 productFlavors 的结束大括号之前，否则会变成 android 扩展层级的方法调用
+              anchor = "\n    }\n\n    sourceSets {"
+              if s.count(anchor) != 1:
+                  raise SystemExit("productFlavors 结束锚点异常，无法注入手机 flavor")
               s = s.replace(
-                  "\n    sourceSets {",
-                  "\n" + "\n".join(flavors) + "    sourceSets {",
+                  anchor,
+                  "\n" + "\n".join(flavors) + "    }\n\n    sourceSets {",
                   1,
               )
               srcsets = [
@@ -160,9 +164,13 @@ jobs:
                   "        }",
                   "",
               ]
+              # 同理插在 sourceSets 的结束大括号之前
+              anchor = "\n    }\n\n    buildTypes {"
+              if s.count(anchor) != 1:
+                  raise SystemExit("sourceSets 结束锚点异常，无法注入手机 sourceSet")
               s = s.replace(
-                  "\n    buildTypes {",
-                  "\n" + "\n".join(srcsets) + "    buildTypes {",
+                  anchor,
+                  "\n" + "\n".join(srcsets) + "    }\n\n    buildTypes {",
                   1,
               )
               p.write_text(s)
@@ -255,7 +263,7 @@ jobs:
           else
             gh release create "$TAG" "$APK32" "$APK64" "$PHONE32" "$PHONE64" \
               --title "LuoqiTV $TAG" \
-              --notes "洛奇TV TV 版 / 手机版各 32 位、64 位 APK，可分别下载，无需解压 zip。"
+              --notes "洛奇TV TV 版 / 手机版各 32 位、64 位 APK，可分别下载"
           fi
 
           echo "### APK 独立下载（直接下载 .apk，无需解压）" >> "$GITHUB_STEP_SUMMARY"
