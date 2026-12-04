@@ -23,6 +23,7 @@ import com.github.tvbox.osc.api.ApiConfig;
 import com.github.tvbox.osc.api.DanmakuApi;
 import com.github.tvbox.osc.base.BaseActivity;
 import com.github.tvbox.osc.base.BaseLazyFragment;
+import com.github.tvbox.osc.cache.RoomDataManger;
 import com.github.tvbox.osc.bean.IJKCode;
 import com.github.tvbox.osc.bean.SourceBean;
 import com.github.tvbox.osc.event.RefreshEvent;
@@ -37,6 +38,7 @@ import com.github.tvbox.osc.ui.dialog.ApiDialog;
 import com.github.tvbox.osc.ui.dialog.ApiHistoryDialog;
 import com.github.tvbox.osc.ui.dialog.BackupDialog;
 import com.github.tvbox.osc.ui.dialog.DanmuApiDialog;
+import com.github.tvbox.osc.ui.dialog.ResetAppDialog;
 import com.github.tvbox.osc.ui.dialog.SearchRemoteTvDialog;
 import com.github.tvbox.osc.ui.dialog.SelectDialog;
 import com.github.tvbox.osc.ui.dialog.XWalkInitDialog;
@@ -816,7 +818,51 @@ public class ModelSettingFragment extends BaseLazyFragment {
 
         findViewById(R.id.llIjkCachePlay).setOnClickListener((view -> onClickIjkCachePlay(view)));
         findViewById(R.id.llClearCache).setOnClickListener((view -> onClickClearCache(view)));
+        findViewById(R.id.llResetApp).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                FastClickCheckUtil.check(v);
+                new ResetAppDialog(mActivity, new ResetAppDialog.OnListener() {
+                    @Override
+                    public void confirm() {
+                        resetApp();
+                    }
+
+                    @Override
+                    public void cancel() {
+                        // 取消：弹窗已关闭，不执行任何操作
+                    }
+                }).show();
+            }
+        });
         initGroupNav();
+    }
+
+    /**
+     * 重置 APP：清空全部本地数据（配置线路、历史、收藏、自定义配置项），
+     * 由 App 启动时重新写入默认配置，最后重启应用使出厂状态生效。
+     */
+    private void resetApp() {
+        try {
+            // 1. 清空 Hawk 中所有配置（含线路、自定义设置、历史线路等）
+            Hawk.deleteAll();
+            // 2. 清空 Room 数据库中的播放历史与收藏
+            RoomDataManger.deleteVodRecordAll();
+            RoomDataManger.deleteVodCollectAll();
+            // 3. 清除运行时缓存
+            clearConfigSwitchCache();
+            LOG.i("echo-reset-app-done");
+        } catch (Exception e) {
+            LOG.i("echo-reset-app-error:" + e.getMessage());
+        }
+        Toast.makeText(mContext, "重置成功，即将重启应用", Toast.LENGTH_SHORT).show();
+        // 4. 重启应用：复用项目现有的 restartApp()，由 App.onCreate 重新写入默认配置
+        new Handler().postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                restartApp();
+            }
+        }, 1500);
     }
 
     /** 设置页左侧分组导航：四组设置切换 + 推送/传输工具入口。 */
