@@ -1,38 +1,33 @@
-<<<<<<<<<<<<<<json接口示例>>>>>>>>>>>>>
-# TVBox
+# 洛奇 TV
 
-=== Source Code - Editing the app default settings ===
+> 本项目基于开源 TVBox 项目 Fork 二次修改，**仅供个人学习研究使用，请勿商用**。
 
-    //searchable:搜索开关	        0:关闭 1:启用
-    //filterable:首页可选	        0:否 1:是
-    //playerType:播放器类型	        0:系统 1:IJK 2:EXO
-    //采集接口类型		        0:xml 1:json 3:jar 4:remote
-    //parses解析类型		        0:嗅探,自带播放器 1:解析,返回直链
-    //直播参数说明                   ua:用户自定义ua epg:节目网址 logo:台标网址
-    
-    {
-	"spider": "./your.jar",
-	"wallpaper": "./api/img",
-	"sites": [],
-	"parses": [],
-	"hosts": [
-		"cache.ott.ystenlive.itv.cmvideo.cn=base-v4-free-mghy.e.cdn.chinamobile.com",
-		"cache.ott.bestlive.itv.cmvideo.cn=ip"
-	],
-	"lives": [],
-	"rules": [],
-	"doh": [
-		{
-			"name": "騰訊",
-			"url": "https://doh.pub/dns-query"
-		},
-		{
-			"name": "阿里",
-			"url": "https://dns.alidns.com/dns-query"
-		},
-		{
-			"name": "360",
-			"url": "https://doh.360.cn/dns-query"
-		}
-	]
-    }
+## ⚠️ 重要声明
+
+1. 本项目是对原有 TVBox 开源项目的二次修改，**所有影视源需要用户自行配置**，项目本身不内置、不提供任何视频资源、影视接口。
+2. 仅用于个人技术学习、测试，禁止用于商业盈利、公开分发牟利。
+3. 影视接口的合法性由接口提供者负责，使用第三方接口请遵守当地法律法规。
+4. 若存在版权相关问题，请及时停用本项目。
+
+## 📺 运行环境
+
+- 系统：Android 7.0+，推荐 Android TV / 电视盒子
+- 架构：armeabi-v7a /arm64-v8a
+- 用途：TV 端本地媒体 & 自定义源视频播放器
+
+## 📖 使用教程
+
+1. 安装 APK 到电视、电视盒子、安卓 TV 设备
+2. 进入【设置】-【数据源与线路】
+3. 添加你自己的影视订阅源地址
+4. 返回首页即可浏览播放（源能否正常使用取决于订阅接口）
+
+## ❓ 常见问题
+
+- 播放提示无法播放：检查网络，更换可用订阅源
+- 界面显示异常：建议使用原生 Android TV 系统，部分手机 ROM 对 TV 界面适配差
+- 编译失败：确认 Android Studio 版本、SDK 版本匹配，同步 gradle 依赖
+
+## 🙏 致谢
+
+感谢原 TVBox 项目开发者提供基础框架，本项目仅在原有基础上做微调，核心能力归功于原作者。
