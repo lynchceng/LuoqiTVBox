@@ -300,7 +300,7 @@ public class VodController extends BaseController {
             return;
         }
         // 锁屏按钮同样需要支持遥控器聚焦，TV 上不再强制隐藏
-        mLockView.setVisibility(VISIBLE);
+        if (mLockView != null) mLockView.setVisibility(VISIBLE);
         mHandler.removeCallbacks(lockRunnable);
         if (isLock) {
             mHandler.postDelayed(lockRunnable, 3000);
@@ -1536,7 +1536,130 @@ public class VodController extends BaseController {
     void showBottom() {
         mHandler.removeMessages(1003);
         mHandler.sendEmptyMessage(1002);
+        // 同步显示侧边按钮，保证 mNextBtn.requestFocus() 时焦点链上的目标已经可见
+        if (mBottomRoot != null) mBottomRoot.setVisibility(VISIBLE);
+        showLockView();
+        updateDanmuSideVisibility();
         mNextBtn.requestFocus();
+    }
+
+    private boolean isVisibleForFocus(View view) {
+        return view != null && view.getVisibility() == VISIBLE && view.isFocusable();
+    }
+
+    private boolean isViewInside(View child, View parent) {
+        View current = child;
+        while (current != null) {
+            if (current == parent) return true;
+            Object parentObj = current.getParent();
+            if (parentObj instanceof View) {
+                current = (View) parentObj;
+            } else {
+                return false;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 显式接管播放器侧边按钮的遥控器焦点：
+     * 下一集 --上--> 弹幕开关 --右--> 锁屏 --下--> 屏显 --右--> 下一集
+     * 同时保留系统默认焦点搜索处理其它按钮。
+     */
+    private boolean handleSideButtonFocusKey(KeyEvent event) {
+        if (event == null || event.getAction() != KeyEvent.ACTION_DOWN) return false;
+        int keyCode = event.getKeyCode();
+        if (keyCode != KeyEvent.KEYCODE_DPAD_UP
+                && keyCode != KeyEvent.KEYCODE_DPAD_DOWN
+                && keyCode != KeyEvent.KEYCODE_DPAD_LEFT
+                && keyCode != KeyEvent.KEYCODE_DPAD_RIGHT) {
+            return false;
+        }
+
+        View focused = findFocus();
+        if (focused == null) return false;
+
+        boolean danmuVisible = isVisibleForFocus(mDanmuSideBtn);
+        boolean lockVisible = isVisibleForFocus(mLockView);
+        boolean screenVisible = isVisibleForFocus(mScreenDisplay);
+        boolean nextVisible = isVisibleForFocus(mNextBtn);
+
+        int id = focused.getId();
+        if (id == R.id.danmu_side_toggle) {
+            if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && lockVisible) {
+                mLockView.requestFocus();
+                return true;
+            }
+            if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                if (nextVisible) {
+                    mNextBtn.requestFocus();
+                    return true;
+                }
+                if (screenVisible) {
+                    mScreenDisplay.requestFocus();
+                    return true;
+                }
+            }
+        }
+
+        if (id == R.id.tv_lock) {
+            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT && danmuVisible) {
+                mDanmuSideBtn.requestFocus();
+                return true;
+            }
+            if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                if (screenVisible) {
+                    mScreenDisplay.requestFocus();
+                    return true;
+                }
+                if (nextVisible) {
+                    mNextBtn.requestFocus();
+                    return true;
+                }
+            }
+        }
+
+        if (id == R.id.screen_display) {
+            if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
+                if (lockVisible) {
+                    mLockView.requestFocus();
+                    return true;
+                }
+                if (danmuVisible) {
+                    mDanmuSideBtn.requestFocus();
+                    return true;
+                }
+            }
+            if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && nextVisible) {
+                mNextBtn.requestFocus();
+                return true;
+            }
+        }
+
+        if (id == R.id.play_next) {
+            if (keyCode == KeyEvent.KEYCODE_DPAD_UP && danmuVisible) {
+                mDanmuSideBtn.requestFocus();
+                return true;
+            }
+            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT && screenVisible) {
+                mScreenDisplay.requestFocus();
+                return true;
+            }
+        }
+
+        // 底部其它普通按钮按上时也直接回到“弹”按钮；片头/片尾/重置的上下键仍用于调时间
+        if (keyCode == KeyEvent.KEYCODE_DPAD_UP
+                && danmuVisible
+                && mPlayBtnGroup != null
+                && isViewInside(focused, mPlayBtnGroup)
+                && id != R.id.play_time_start
+                && id != R.id.play_time_end
+                && id != R.id.play_time_reset) {
+            mDanmuSideBtn.requestFocus();
+            return true;
+        }
+
+        return false;
     }
 
     void showUpBottom() {
@@ -1567,6 +1690,9 @@ public class VodController extends BaseController {
             mHandler.removeMessages(1002);
             mHandler.removeMessages(1003);
             myHandle.postDelayed(myRunnable, myHandleSeconds);
+            if (handleSideButtonFocusKey(event)) {
+                return true;
+            }
             return super.dispatchKeyEvent(event);
         }
         if (action == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0
