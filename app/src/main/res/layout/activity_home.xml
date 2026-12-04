@@ -226,7 +226,7 @@
                 android:id="@+id/tvDate"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginRight="@dimen/vs_16"
+                android:layout_marginRight="@dimen/vs_15"
                 android:focusable="false"
                 android:focusableInTouchMode="false"
                 android:gravity="right|center_vertical"
