@@ -259,6 +259,10 @@ public class HomeActivity extends BaseActivity {
         this.mGridView.setOnInBorderKeyEventListener(new TvRecyclerView.OnInBorderKeyEventListener() {
             public boolean onInBorderKeyEvent(int direction, View view) {
                 if (direction == View.FOCUS_UP) {
+                    // 主页时把向上焦点交还给顶部工具条，不再当作“刷新”消费掉
+                    if (topNavBar != null && topNavBar.getVisibility() == View.VISIBLE) {
+                        return false;
+                    }
                     BaseLazyFragment baseLazyFragment = fragments.get(sortFocused);
                     if (baseLazyFragment instanceof UserFragment) {
                         refreshHomeSort();
@@ -332,10 +336,46 @@ public class HomeActivity extends BaseActivity {
                 jumpActivity(SettingActivity.class);
             }
         });
+        setupToolKeyNavigation();
         setLoadSir(this.contentLayout);
         //mHandler.postDelayed(mFindFocus, 500);
     }
 
+
+    /** 顶部工具条按向下/最右按向右时，直接回到分类条首项“主页”。 */
+    private void focusFirstSortItem() {
+        if (mGridView == null || mGridView.getVisibility() != View.VISIBLE) return;
+        RecyclerView.LayoutManager lm = mGridView.getLayoutManager();
+        if (lm == null) return;
+        View first = lm.findViewByPosition(0);
+        if (first != null) first.requestFocus();
+    }
+
+    private void setupToolKeyNavigation() {
+        if (topNavBar == null) return;
+        for (int i = 0; i < topNavBar.getChildCount(); i++) {
+            View tool = topNavBar.getChildAt(i);
+            if (tool == null) continue;
+            tool.setOnKeyListener(new View.OnKeyListener() {
+                @Override
+                public boolean onKey(View v, int keyCode, KeyEvent event) {
+                    if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
+                    if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN && mGridView != null
+                            && mGridView.getVisibility() == View.VISIBLE) {
+                        focusFirstSortItem();
+                        return true;
+                    }
+                    // “设置”是最右一项，继续按右键也回到主页分类
+                    if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && v.getId() == R.id.navSetting
+                            && mGridView != null && mGridView.getVisibility() == View.VISIBLE) {
+                        focusFirstSortItem();
+                        return true;
+                    }
+                    return false;
+                }
+            });
+        }
+    }
 
     /** 恢复默认 TVBox 行为：分类条常显（由线路接口生成），顶栏下移焦点到分类条。 */
     private void updateCategoryBar() {

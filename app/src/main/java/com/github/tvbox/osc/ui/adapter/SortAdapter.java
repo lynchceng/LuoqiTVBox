@@ -20,5 +20,7 @@ public class SortAdapter extends BaseQuickAdapter<MovieSort.SortData, BaseViewHo
     @Override
     protected void convert(BaseViewHolder helper, MovieSort.SortData item) {
         helper.setText(R.id.tvTitle, item.name);
+        // 分类条向上直接回到顶部工具栏第一个按钮“站点”，再向右依次经过直播/搜索/历史/收藏/设置
+        helper.itemView.setNextFocusUpId(R.id.navSource);
     }
 }
