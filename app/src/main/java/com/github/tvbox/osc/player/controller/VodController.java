@@ -299,7 +299,8 @@ public class VodController extends BaseController {
             }
             return;
         }
-        mLockView.setVisibility(ScreenUtils.isTv(getContext()) ? INVISIBLE : VISIBLE);
+        // 锁屏按钮同样需要支持遥控器聚焦，TV 上不再强制隐藏
+        mLockView.setVisibility(VISIBLE);
         mHandler.removeCallbacks(lockRunnable);
         if (isLock) {
             mHandler.postDelayed(lockRunnable, 3000);

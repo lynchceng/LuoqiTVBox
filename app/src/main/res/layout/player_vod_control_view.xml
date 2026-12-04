@@ -517,6 +517,7 @@
                 android:layout_marginRight="@dimen/vs_5"
                 android:background="@drawable/button_dialog_main"
                 android:focusable="true"
+                android:nextFocusUp="@id/tv_lock"
                 android:padding="@dimen/vs_10"
                 android:visibility="visible"
                 android:text="屏显"
@@ -778,6 +779,8 @@
         android:layout_gravity="right|center_vertical"
         android:clickable="true"
         android:focusable="true"
+        android:nextFocusDown="@id/screen_display"
+        android:nextFocusLeft="@id/danmu_side_toggle"
         android:paddingHorizontal="@dimen/vs_20"
         android:src="@drawable/icon_unlock"
         android:visibility="invisible" />
@@ -794,7 +797,7 @@
         android:clickable="true"
         android:focusable="true"
         android:nextFocusDown="@id/play_next"
-        android:nextFocusRight="@id/play_next"
+        android:nextFocusRight="@id/tv_lock"
         android:visibility="invisible">
 
         <TextView

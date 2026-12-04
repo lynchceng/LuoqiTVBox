@@ -45,6 +45,11 @@ public class HomeHotVodAdapter extends BaseQuickAdapter<Movie.Video, BaseViewHol
 
     @Override
     protected void convert(BaseViewHolder helper, Movie.Video item) {
+        int pos = helper.getAdapterPosition();
+        // 首张海报向左不再跳到工具栏“站点”，而是停在自身；向上回到分类条首项“主页”
+        helper.itemView.setId(pos == 0 ? R.id.first_hot_vod_item : View.NO_ID);
+        helper.itemView.setNextFocusLeftId(pos == 0 ? R.id.first_hot_vod_item : View.NO_ID);
+        helper.itemView.setNextFocusUpId(R.id.first_sort_item);
         FrameLayout tvDel = helper.getView(R.id.delFrameLayout);
         tvDel.setVisibility(HawkConfig.hotVodDelete ? View.VISIBLE : View.GONE);
 
