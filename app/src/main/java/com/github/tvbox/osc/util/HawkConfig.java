@@ -45,6 +45,11 @@ public class HawkConfig {
     public static final String SUBTITLE_EXO_POSITION = "subtitle_exo_position";
     public static final String SOURCES_FOR_SEARCH = "checked_sources_for_search";
     public static final String HOME_REC_STYLE = "home_rec_style";
+    // 以下为四项设置的默认值，保证首次安装即按默认开启
+    public static final boolean DEFAULT_HOME_REC_STYLE = true;  // 首页多行 默认“是”
+    public static final int DEFAULT_SEARCH_VIEW = 1;             // 搜索展示 默认“缩略图”(0文字列表 1缩略图)
+    public static final boolean DEFAULT_M3U8_PURIFY = true;      // 去广告 默认“开”
+    public static final boolean DEFAULT_HISTORY_MERGE = true;    // 历史合并 默认“开启”
     public static final String NOW_DATE = "now_date"; //当前日期
     public static final String REMOTE_TVBOX = "remote_tvbox_host";
     public static final String IJK_CACHE_PLAY = "ijk_cache_play";

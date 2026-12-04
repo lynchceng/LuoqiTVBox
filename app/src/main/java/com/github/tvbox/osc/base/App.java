@@ -71,6 +71,19 @@ public class App extends MultiDexApplication {
         } else if (Hawk.get(HawkConfig.PLAY_TYPE, 2) == 0) {
             Hawk.put(HawkConfig.PLAY_TYPE, 2);
         }
+        // 首次安装初始化四项设置默认值，仅当 key 不存在时写入，不覆盖用户已有选择
+        if (!Hawk.contains(HawkConfig.HOME_REC_STYLE)) {
+            Hawk.put(HawkConfig.HOME_REC_STYLE, HawkConfig.DEFAULT_HOME_REC_STYLE);
+        }
+        if (!Hawk.contains(HawkConfig.SEARCH_VIEW)) {
+            Hawk.put(HawkConfig.SEARCH_VIEW, HawkConfig.DEFAULT_SEARCH_VIEW);
+        }
+        if (!Hawk.contains(HawkConfig.M3U8_PURIFY)) {
+            Hawk.put(HawkConfig.M3U8_PURIFY, HawkConfig.DEFAULT_M3U8_PURIFY);
+        }
+        if (!Hawk.contains(HawkConfig.HISTORY_MERGE)) {
+            Hawk.put(HawkConfig.HISTORY_MERGE, HawkConfig.DEFAULT_HISTORY_MERGE);
+        }
     }
 
     public static App getInstance() {

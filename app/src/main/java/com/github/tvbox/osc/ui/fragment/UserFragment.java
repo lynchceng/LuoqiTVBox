@@ -108,7 +108,7 @@ public class UserFragment extends BaseLazyFragment {
         int paddingTop = getResources().getDimensionPixelSize(R.dimen.vs_20);
         int paddingRight = -tvHotList.mHorizontalSpacingWithMargins / 2 + getResources().getDimensionPixelSize(R.dimen.vs_6);
         int paddingBottom = getResources().getDimensionPixelSize(R.dimen.vs_20);
-        if (Hawk.get(HawkConfig.HOME_REC_STYLE, false)) {
+        if (Hawk.get(HawkConfig.HOME_REC_STYLE, HawkConfig.DEFAULT_HOME_REC_STYLE)) {
             tvHotList.setVisibility(View.VISIBLE);
             tvHotList.setHasFixedSize(true);
             int spanCount = 5;
