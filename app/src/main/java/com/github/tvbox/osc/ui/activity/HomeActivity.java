@@ -105,7 +105,7 @@ public class HomeActivity extends BaseActivity {
         @Override
         public void run() {
             Date date = new Date();
-            SimpleDateFormat timeFormat = new SimpleDateFormat("E  HH:mm", Locale.CHINA);
+            SimpleDateFormat timeFormat = new SimpleDateFormat("yyyy/MM/dd  E  HH:mm", Locale.CHINA);
             tvDate.setText(timeFormat.format(date));
             mHandler.postDelayed(this, 1000);
         }
@@ -180,9 +180,7 @@ public class HomeActivity extends BaseActivity {
                 mGridView.post(() -> {
                     // 首页频道分类条隐藏，焦点交给首页推荐位
                     if (mGridView.getVisibility() != View.VISIBLE) {
-                        View target = mViewPager.findViewById(R.id.continueList);
-                        if (target == null || target.getVisibility() != View.VISIBLE)
-                            target = mViewPager.findViewById(R.id.tvHotList);
+                        View target = mViewPager.findViewById(R.id.tvHotList);
                         if (target != null && target.getVisibility() == View.VISIBLE) target.requestFocus();
                         return;
                     }

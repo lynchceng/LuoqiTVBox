@@ -1,6 +1,5 @@
 package com.github.tvbox.osc.player.controller;
 
-import android.app.Activity;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.pm.ActivityInfo;
@@ -124,8 +123,6 @@ public class VodController extends BaseController {
                         }else {
                             net_play_speed.setVisibility(GONE);
                         }
-                        boolean isPortrait = getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
-                        backBtn.setVisibility(ScreenUtils.isTv(context) || isPortrait ? INVISIBLE : VISIBLE);
                         showLockView();
                         updateDanmuSideVisibility();
                         break;
@@ -146,7 +143,6 @@ public class VodController extends BaseController {
                         }else {
                             net_play_speed.setVisibility(VISIBLE);
                         }
-                        backBtn.setVisibility(INVISIBLE);
                         mHandler.removeCallbacks(lockRunnable);
                         if (mLockView != null) {
                             mLockView.setVisibility(INVISIBLE);
@@ -250,12 +246,11 @@ public class VodController extends BaseController {
     TextView mZimuBtn;
     TextView mAudioTrackBtn;
     TextView mVideoTrackBtn;
+    TextView mDanmuSettingBtn;
     View mDanmuSideBtn;
     View mDanmuSideOffMark;
     TextView mDanmuSearchUiBtn;
     public TextView mLandscapePortraitBtn;
-    private View backBtn;//返回键
-    private boolean isClickBackBtn;
     TextView seekTime; //右上角进度时间显示
     TextView mScreenDisplay; //增加屏显开关
     LinearLayout tv_screen_display; //增加屏显布局
@@ -371,30 +366,16 @@ public class VodController extends BaseController {
         mZimuBtn = findViewById(R.id.zimu_select);
         mAudioTrackBtn = findViewById(R.id.audio_track_select);
         mVideoTrackBtn = findViewById(R.id.video_track_select);
+        mDanmuSettingBtn = findViewById(R.id.danmu_setting);
         mDanmuSideBtn = findViewById(R.id.danmu_side_toggle);
         mDanmuSideOffMark = findViewById(R.id.danmu_side_off_mark);
         mDanmuSearchUiBtn = findViewById(R.id.danmu_search_ui);
         mLandscapePortraitBtn = findViewById(R.id.landscape_portrait);
-        backBtn = findViewById(R.id.tv_back);
         seekTime = findViewById(R.id.tv_seek_time);
         mScreenDisplay = findViewById(R.id.screen_display);
         mCastBtn = findViewById(R.id.play_cast);
         updateDanmuBtn();
         updateDanmuSearchUiBtn();
-        backBtn.setOnClickListener(new OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT) {
-                    setLandscapePortrait();
-                    hideBottom();
-                    return;
-                }
-                if (getContext() instanceof Activity) {
-                    isClickBackBtn = true;
-                    ((Activity) getContext()).onBackPressed();
-                }
-            }
-        });
         mLockView = findViewById(R.id.tv_lock);
         mLockView.setOnClickListener(new OnClickListener() {
             @Override
@@ -909,6 +890,14 @@ public class VodController extends BaseController {
                 hideBottom();
             }
         });
+        mDanmuSettingBtn.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                FastClickCheckUtil.check(view);
+                listener.showDanmuSetting();
+                hideBottom();
+            }
+        });
         mDanmuSideBtn.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -1090,7 +1079,6 @@ public class VodController extends BaseController {
         if (mCurrentTime != null) mCurrentTime.setVisibility(isPortrait ? GONE : VISIBLE);
         if (mTotalTime != null) mTotalTime.setVisibility(isPortrait ? GONE : VISIBLE);
         if (isPortrait) {
-            if (backBtn != null) backBtn.setVisibility(INVISIBLE);
             if (mLockView != null) mLockView.setVisibility(INVISIBLE);
         }
         updateDanmuSideVisibility();
@@ -1125,6 +1113,7 @@ public class VodController extends BaseController {
             mZimuBtn.setVisibility(GONE);
             mAudioTrackBtn.setVisibility(GONE);
             mVideoTrackBtn.setVisibility(GONE);
+            mDanmuSettingBtn.setVisibility(GONE);
             mDanmuSearchUiBtn.setVisibility(GONE);
             mScreenDisplay.setVisibility(GONE);
             return;
@@ -1138,6 +1127,7 @@ public class VodController extends BaseController {
         mPlayerTimeSkipBtn.setVisibility(VISIBLE);
         mPlayerTimeResetBtn.setVisibility(VISIBLE);
         mZimuBtn.setVisibility(VISIBLE);
+        mDanmuSettingBtn.setVisibility(VISIBLE);
         mScreenDisplay.setVisibility(VISIBLE);
         mCastBtn.setVisibility(Build.VERSION.SDK_INT < 30 ? GONE : VISIBLE);
         if (mPlayerConfig != null) updatePlayerCfgView();
@@ -1827,13 +1817,6 @@ public class VodController extends BaseController {
     
     @Override
     public boolean onBackPressed() {
-        if (isClickBackBtn) {
-            isClickBackBtn = false;
-            if (isBottomVisible()) {
-                hideBottom();
-            }
-            return false;
-        }
         if (super.onBackPressed()) {
             return true;
         }

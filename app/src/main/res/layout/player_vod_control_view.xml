@@ -468,6 +468,20 @@
                 android:textSize="@dimen/ts_19"/>
 
             <TextView
+                android:id="@+id/danmu_setting"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/vs_5"
+                android:layout_marginRight="@dimen/vs_5"
+                android:background="@drawable/button_dialog_main"
+                android:focusable="true"
+                android:padding="@dimen/vs_10"
+                android:singleLine="true"
+                android:text="弹幕设置"
+                android:textColor="@android:color/white"
+                android:textSize="@dimen/ts_19" />
+
+            <TextView
                 android:id="@+id/danmu_search_ui"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -758,31 +772,17 @@
         android:textSize="@dimen/ts_20" />
 
     <ImageView
-        android:id="@+id/tv_back"
-        android:layout_width="@dimen/vs_80"
-        android:layout_height="@dimen/vs_80"
-        android:layout_gravity="left|center_vertical"
-        android:layout_marginBottom="@dimen/vs_30"
-        android:clickable="true"
-        android:focusable="true"
-        android:paddingHorizontal="@dimen/vs_20"
-        android:src="@drawable/icon_back"
-        android:visibility="invisible" />
-
-
-    <ImageView
         android:id="@+id/tv_lock"
         android:layout_width="@dimen/vs_80"
         android:layout_height="@dimen/vs_80"
         android:layout_gravity="right|center_vertical"
-        android:layout_marginBottom="@dimen/vs_30"
         android:clickable="true"
         android:focusable="true"
         android:paddingHorizontal="@dimen/vs_20"
         android:src="@drawable/icon_unlock"
         android:visibility="invisible" />
 
-    <!-- 左侧中部弹幕快捷开关：开=青绿色实心圆+白色“弹”，关=深灰半透明圆+白色“弹”+45°斜杠 -->
+    <!-- 左侧中部弹幕快捷开关：与右侧锁图标垂直对齐；两种状态底色一致，关状态多一条45°斜杠 -->
     <FrameLayout
         android:id="@+id/danmu_side_toggle"
         android:layout_width="@dimen/vs_60"
@@ -790,7 +790,6 @@
         android:layout_gravity="left|center_vertical"
         android:layout_marginStart="@dimen/vs_10"
         android:layout_marginLeft="@dimen/vs_10"
-        android:layout_marginBottom="@dimen/vs_120"
         android:background="@drawable/shape_danmu_side_off"
         android:clickable="true"
         android:focusable="true"

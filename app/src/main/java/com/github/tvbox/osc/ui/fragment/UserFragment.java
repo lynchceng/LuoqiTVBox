@@ -26,7 +26,6 @@ import com.github.tvbox.osc.event.ServerEvent;
 import com.github.tvbox.osc.ui.activity.CollectActivity;
 import com.github.tvbox.osc.ui.activity.DetailActivity;
 import com.github.tvbox.osc.ui.activity.FastSearchActivity;
-import com.github.tvbox.osc.ui.activity.HistoryActivity;
 import com.github.tvbox.osc.ui.activity.LivePlayActivity;
 import com.github.tvbox.osc.ui.activity.PushActivity;
 import com.github.tvbox.osc.ui.activity.SearchActivity;
@@ -72,9 +71,6 @@ public class UserFragment extends BaseLazyFragment {
     private List<Movie.Video> homeSourceRec;
     public static TvRecyclerView tvHotList;
     private SourceViewModel sourceViewModel;
-    private View continueWrapper;
-    private TvRecyclerView continueList;
-    private HomeHotVodAdapter continueAdapter;
     private int lastRecMode = -1;
 
     public static UserFragment newInstance() {
@@ -291,10 +287,6 @@ public class UserFragment extends BaseLazyFragment {
         tvHotList.setAdapter(homeHotVodAdapter);
 
         refreshHomeRec();
-        continueWrapper = findViewById(R.id.continueWrapper);
-        continueList = findViewById(R.id.continueList);
-        if (continueWrapper != null) continueWrapper.setVisibility(View.GONE);
-        fillContinue();
         sourceViewModel.actionResult.observe(this, new Observer<JSONObject>() {
             @Override
             public void onChanged(JSONObject jsonObject) {
@@ -303,44 +295,6 @@ public class UserFragment extends BaseLazyFragment {
                 if (!msg.isEmpty()) Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
             }
         });
-    }
-
-    private void fillContinue() {
-        List<VodInfo> records = RoomDataManger.getAllVodRecord(10);
-        if (records != null && !records.isEmpty()) {
-            List<Movie.Video> vodList = new ArrayList<>();
-            for (VodInfo vodInfo : records) {
-                if (vodInfo == null) continue;
-                Movie.Video vod = new Movie.Video();
-                vod.id = vodInfo.id;
-                vod.sourceKey = vodInfo.sourceKey;
-                vod.name = vodInfo.name;
-                vod.pic = vodInfo.pic;
-                if (vodInfo.playNote != null && !vodInfo.playNote.isEmpty())
-                    vod.note = "上次看到" + vodInfo.playNote;
-                vodList.add(vod);
-            }
-            if (!vodList.isEmpty() && continueList != null) {
-                continueList.setLayoutManager(new V7LinearLayoutManager(mContext, V7LinearLayoutManager.HORIZONTAL, false));
-                continueAdapter = new HomeHotVodAdapter(ImgUtil.initStyle(), "继续观看");
-                continueAdapter.setOnItemClickListener(new BaseQuickAdapter.OnItemClickListener() {
-                    @Override
-                    public void onItemClick(BaseQuickAdapter adapter, View view, int position) {
-                        Movie.Video vod = (Movie.Video) adapter.getItem(position);
-                        if (vod == null) return;
-                        Bundle bundle = new Bundle();
-                        bundle.putString("id", vod.id);
-                        bundle.putString("sourceKey", vod.sourceKey);
-                        bundle.putString("title", vod.name);
-                        bundle.putString("picture", vod.pic);
-                        jumpActivity(DetailActivity.class, bundle);
-                    }
-                });
-                continueList.setAdapter(continueAdapter);
-                continueAdapter.setNewData(vodList);
-            }
-            if (!vodList.isEmpty() && continueWrapper != null) continueWrapper.setVisibility(View.VISIBLE);
-        }
     }
 
     private void setDouBanData(HomeHotVodAdapter adapter) {
